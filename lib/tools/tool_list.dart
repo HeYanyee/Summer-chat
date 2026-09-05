@@ -83,12 +83,66 @@ static Tool getNoteTool() {
     );
   }
 
+  static Tool getSetTimerTool() {
+    return Tool.create(
+      name: 'set_timer',
+      description: '设置一个定时器，在指定时间点或指定延时后向当前会话主动发送一条 AI 消息'
+          '（例如定时提醒、问候等）。'
+          '可用 trigger_time 指定绝对时间点触发，或用 delay_seconds / delay_minutes '
+          '指定相对延时触发；如需获取当前时间可调用 get_current_time。',
+      parameters: ToolParameters(
+        properties: {
+          'message': ToolParameterProperty(
+            type: 'string',
+            description: '定时器触发时要主动发送给用户的消息内容',
+          ),
+          'trigger_time': ToolParameterProperty(
+            type: 'string',
+            description: '（可选）绝对触发时间，格式：HH:MM（如 14:30，当天该时刻，'
+                '若已过则顺延到次日）或 YYYY-MM-DD HH:MM（如 2026-08-17 14:30）。'
+                '提供此参数时优先使用，忽略 delay_seconds / delay_minutes。',
+          ),
+          'delay_seconds': ToolParameterProperty(
+            type: 'number',
+            description: '延时秒数（未提供 trigger_time 时使用）。与 delay_minutes 可同时提供，'
+                '总延时为两者之和。',
+          ),
+          'delay_minutes': ToolParameterProperty(
+            type: 'number',
+            description: '延时分钟数（未提供 trigger_time 时使用）。与 delay_seconds 可同时提供，'
+                '总延时为两者之和。',
+          ),
+        },
+        required: ['message'],
+      ),
+    );
+  }
+
+  static Tool getCurrentTimeTool() {
+    return Tool.create(
+      name: 'get_current_time',
+      description: '获取当前时间。当需要知道当前时间、或为 set_timer 的 trigger_time '
+          '参数确定绝对时间点时调用。',
+      parameters: ToolParameters(
+        properties: {
+          'timezone': ToolParameterProperty(
+            type: 'string',
+            description: '时区名称，默认 Asia/Shanghai',
+          ),
+        },
+        required: [],
+      ),
+    );
+  }
+
   static List<Tool> getAllPredefinedTools() {
     return [
       getWeatherTool(),
       getCalculatorTool(),
       getNoteTool(),
       getLocationTool(),
+      getCurrentTimeTool(),
+      getSetTimerTool(),
     ];
   }
 
@@ -100,7 +154,7 @@ static Tool getNoteTool() {
     if (city != null && city.isNotEmpty) {
       // 获取指定城市的天气
       LocationResult location=LocationResult(success: false);
-      String result = '【${city}天气信息】\n';
+      String result = '【$city天气信息】\n';
       result += await location.getWeatherByCity(city);
       return result;
     }

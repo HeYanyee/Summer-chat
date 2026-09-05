@@ -14,6 +14,7 @@ class NotesManagePage extends StatefulWidget {
 class _NotesManagePageState extends State<NotesManagePage> {
   List<Note> _notes = [];
   bool _isLoading = true;
+  bool _isSyncing = false; // 云端同步中
 
   @override
   void initState() {
@@ -85,6 +86,86 @@ class _NotesManagePageState extends State<NotesManagePage> {
         builder: (context) => NoteEditPage(note: note),
       ),
     ).then((_) => _loadNotes());
+  }
+
+  // 上传全部笔记到云端
+  Future<void> _uploadToCloud() async {
+    // 确认提示
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('上传到云端'),
+        content: const Text(
+          '确定要将全部笔记上传到云端吗？\n\n'
+          '每个笔记将作为独立文件保存在云端 notes 文件夹中，'
+          '同名笔记文件会被覆盖。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('上传'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isSyncing = true);
+    try {
+      await IsarStorageService.uploadNotesToCloud(context: context);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('上传失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSyncing = false);
+    }
+  }
+
+  // 从云端下载全部笔记
+  Future<void> _downloadFromCloud() async {
+    // 确认提示
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('从云端下载'),
+        content: const Text(
+          '确定要从云端下载全部笔记吗？\n\n'
+          '本地同名笔记将被云端版本覆盖，请谨慎操作。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('下载'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isSyncing = true);
+    try {
+      await IsarStorageService.downloadNotesFromCloud(context: context);
+      await _loadNotes(); // 刷新列表
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('下载失败: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isSyncing = false);
+    }
   }
 
   void _createNewNote() async {
@@ -163,6 +244,27 @@ class _NotesManagePageState extends State<NotesManagePage> {
           ),
         ),
         elevation: 0,
+        actions: [
+          IconButton(
+            tooltip: '上传到云端',
+            icon: _isSyncing
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.cloud_upload, color: Colors.white),
+            onPressed: _isSyncing ? null : _uploadToCloud,
+          ),
+          IconButton(
+            tooltip: '从云端下载',
+            icon: const Icon(Icons.cloud_download, color: Colors.white),
+            onPressed: _isSyncing ? null : _downloadFromCloud,
+          ),
+        ],
       ),
       backgroundColor: Theme.of(context).colorScheme.surface,
       floatingActionButton: FloatingActionButton(
@@ -221,7 +323,7 @@ class _NotesManagePageState extends State<NotesManagePage> {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor.withOpacity(0.1),
+                            color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(

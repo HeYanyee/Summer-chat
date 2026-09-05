@@ -632,9 +632,9 @@ class ToolSession {
   /// 生成会话摘要（用于UI显示）
   String get summary {
     if (status == ToolSessionStatus.completed) {
-      return '已完成 · ${totalToolCalls}次工具调用 · ${totalDuration.inMilliseconds}ms';
+      return '已完成 · $totalToolCalls次工具调用 · ${totalDuration.inMilliseconds}ms';
     } else if (status == ToolSessionStatus.executing) {
-      return '执行中 · ${rounds.length}轮 · ${totalToolCalls}次调用';
+      return '执行中 · ${rounds.length}轮 · $totalToolCalls次调用';
     } else if (status == ToolSessionStatus.failed) {
       return '失败: ${errorMessage ?? "未知错误"}';
     } else {

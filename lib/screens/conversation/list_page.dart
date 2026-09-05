@@ -3,10 +3,8 @@ import 'package:flutter/material.dart';
 import 'chat_page.dart';
 import '../../services/storage_service.dart';
 import '../../models/chat_session.dart';
-import '../../models/app_settings.dart';
 import '../../utils/constants.dart';
 import 'package:intl/intl.dart';
-import 'package:file_picker/file_picker.dart';
 
 class ConversationPage extends StatefulWidget {
   const ConversationPage({super.key});
@@ -18,7 +16,6 @@ class ConversationPage extends StatefulWidget {
 class _ConversationPageState extends State<ConversationPage> {
   List<ChatSession> sessions = [];
   StreamSubscription? _dbSubscription;
-  ChatSession? _sessionToRename; // 用于跟踪正在重命名的会话
 
   @override
   void initState() {
@@ -50,24 +47,11 @@ class _ConversationPageState extends State<ConversationPage> {
   }
   
   Future<void> _addSession() async {
-    final config = await _getDefaultApiConfig();
     final newSession = ChatSession()
       ..title = "新会话"
       ..systemPrompt = ""
       ..messages.clear();
     await IsarStorageService.saveSessions([...sessions, newSession]);
-  }
-
-    /// 获取默认API配置
-  static Future<ApiConfig> _getDefaultApiConfig() async {
-    final settings = await IsarStorageService.getApiConfigs();
-    try {
-      final defaultConfig = settings[0];
-      return defaultConfig;
-    } catch (e) {
-      // 如果获取配置失败，返回一个空的ApiConfig
-      return ApiConfig();
-    }
   }
 
   String formatSessionTime(DateTime? time) {
@@ -119,7 +103,7 @@ class _ConversationPageState extends State<ConversationPage> {
                 if (controller.text.trim().isNotEmpty) {
                   session.title = controller.text.trim();
                   await IsarStorageService.updateSession(session);
-                  if (mounted) Navigator.pop(context);
+                  if (context.mounted) Navigator.pop(context);
                 }
               },
               child: const Text('确定'),
@@ -146,7 +130,7 @@ class _ConversationPageState extends State<ConversationPage> {
             TextButton(
               onPressed: () async {
                 await IsarStorageService.deleteSession(session.id);
-                if (mounted) Navigator.pop(context);
+                if (context.mounted) Navigator.pop(context);
               },
               child: const Text(
                 '删除',
@@ -163,11 +147,9 @@ class _ConversationPageState extends State<ConversationPage> {
   Widget _buildSessionItem(BuildContext context, ChatSession session) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
       child: ListTile(
+        tileColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

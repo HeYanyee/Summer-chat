@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_plus/isar_plus.dart';
 import 'dart:convert';
 
 part 'chat_message.g.dart'; // 需要运行 build_runner 生成
@@ -6,9 +6,8 @@ part 'chat_message.g.dart'; // 需要运行 build_runner 生成
 /// 聊天消息模型，适配 Isar 数据库
 @collection
 class ChatMessage {
-  Id isarId = Isar.autoIncrement; // Isar 主键
+  int id; // 消息唯一标识
 
-  late String id; // 消息唯一标识
   @Index()
   int? sessionId; // 所属会话ID
   late String content; // 消息内容
@@ -35,7 +34,7 @@ class ChatMessage {
   @Index()
   bool isFavorite = false; // 是否收藏
 
-  ChatMessage();
+  ChatMessage(this.id);
 
   // 便于旧数据迁移的构造函数
   ChatMessage.fromOld({
@@ -120,9 +119,8 @@ class ChatMessage {
   }
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
-    return ChatMessage()
-      ..id = json['id'] as String? ?? DateTime.now().millisecondsSinceEpoch.toString()
-      ..sessionId = json['sessionId'] as int? ?? -1
+    return ChatMessage(0) // 临时对象id设为0，实际使用时应赋值
+      ..sessionId = json['sessionId']
       ..content = json['content'] as String? ?? ''
       ..role = json['role'] as String? ?? 'user'
       ..toolCallId = json['toolCallId'] as String?
@@ -191,13 +189,12 @@ class ChatMessage {
   
   /// 创建用户消息
   static ChatMessage createUserMessage({
-    required String id,
+    required int id,
     int? sessionId,
     required String content,
     DateTime? timestamp,
   }) {
-    return ChatMessage()
-      ..id = id
+    return ChatMessage(id)
       ..sessionId = sessionId
       ..role = 'user'
       ..content = content
@@ -207,15 +204,14 @@ class ChatMessage {
   
   /// 创建助手消息
   static ChatMessage createAssistantMessage({
-    required String id,
+    required int id,
     int? sessionId,
     required String content,
     DateTime? timestamp,
     String? versionGroup,
     int versionOrder = 0,
   }) {
-    return ChatMessage()
-      ..id = id
+    return ChatMessage(id)
       ..sessionId = sessionId
       ..role = 'assistant'
       ..content = content
@@ -227,13 +223,12 @@ class ChatMessage {
   
   /// 创建系统消息
   static ChatMessage createSystemMessage({
-    required String id,
+    required int id,
     int? sessionId,
     required String content,
     DateTime? timestamp,
   }) {
-    return ChatMessage()
-      ..id = id
+    return ChatMessage(id)
       ..sessionId = sessionId
       ..role = 'system'
       ..content = content
@@ -242,13 +237,12 @@ class ChatMessage {
   
   /// 创建通知消息
   static ChatMessage createNoticeMessage({
-    required String id,
+    required int id,
     int? sessionId,
     required String content,
     DateTime? timestamp,
   }) {
-    return ChatMessage()
-      ..id = id
+    return ChatMessage(id)
       ..sessionId = sessionId
       ..role = 'notice'
       ..content = content
@@ -257,15 +251,14 @@ class ChatMessage {
   
   /// 创建工具调用消息（旧格式，保留用于兼容）
   static ChatMessage createToolCallMessage({
-    required String id,
+    required int id,
     int? sessionId,
     required String toolCallId,
     required String toolName,
     required Map<String, dynamic> arguments,
     DateTime? timestamp,
   }) {
-    return ChatMessage()
-      ..id = id
+    return ChatMessage(id)
       ..sessionId = sessionId
       ..role = 'assistant'
       ..content = ''
@@ -277,15 +270,14 @@ class ChatMessage {
 
   /// 创建工具响应消息（旧格式，保留用于兼容）
   static ChatMessage createToolResponseMessage({
-    required String id,
+    required int id,
     int? sessionId,
     required String toolCallId,
     required String content,
     bool isError = false,
     DateTime? timestamp,
   }) {
-    return ChatMessage()
-      ..id = id
+    return ChatMessage(id)
       ..sessionId = sessionId
       ..role = 'tool'
       ..content = content
@@ -296,15 +288,14 @@ class ChatMessage {
   
   /// 创建隐藏的内部工具消息（用于上下文，不在UI显示）
   static ChatMessage createHiddenToolMessage({
-    required String id,
+    required int id,
     int? sessionId,
     required String toolCallId,
     required dynamic result,
     bool isError = false,
     DateTime? timestamp,
   }) {
-    return ChatMessage()
-      ..id = id
+    return ChatMessage(id)
       ..sessionId = sessionId
       ..role = 'tool'
       ..content = jsonEncode({
@@ -322,7 +313,7 @@ class ChatMessage {
   
   /// 复制消息
   ChatMessage copyWith({
-    String? id,
+    int? id,
     int? sessionId,
     String? content,
     String? role,
@@ -340,8 +331,7 @@ class ChatMessage {
     bool? isChosen,
     bool? isFavorite,
   }) {
-    return ChatMessage()
-      ..id = id ?? this.id
+    return ChatMessage(id ?? this.id)
       ..sessionId = sessionId ?? this.sessionId
       ..content = content ?? this.content
       ..role = role ?? this.role

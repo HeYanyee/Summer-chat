@@ -1,17 +1,20 @@
-import 'package:isar/isar.dart';
+import 'package:isar_plus/isar_plus.dart';
 import '../utils/constants.dart';
 
 part 'app_settings.g.dart'; // 需要运行 build_runner 生成
-// flutter pub run build_runner build --delete-conflicting-outputs
+// dart run build_runner build --delete-conflicting-outputs
 
 /// API配置项
 @collection
 class ApiConfig {
-  Id id = Isar.autoIncrement; // 添加自增ID
+  int id; // 添加自增ID
   late String modelName;
   late String apiKey;
   bool isDefault = false;
   String type;
+
+  /// TTS 音色 ID（仅 type == 'tts' 时使用）
+  String? voiceId;
 
   /// 用于把旧版本或者不同写法的模型名规范化
   static String normalizeModelName(String name) {
@@ -23,14 +26,15 @@ class ApiConfig {
   }
 
   ApiConfig({
-    String modelName='豆包1.8（思考关闭）',
-    this.apiKey='',
+    this.id = 0,
+    this.apiKey = '',
     this.isDefault = false,
     this.type = 'chat', // 默认为聊天类型
-  }) {
-    // 兼容旧名称
-    this.modelName = normalizeModelName(modelName);
-  }
+    // 直接保存 modelName，不做规范化：
+    // TTS 的 modelName 是 API 模型名（如 speech-2.8-hd），
+    // 规范化只应在读取聊天配置时按需进行（见 provider getter）。
+    required this.modelName,
+  });
 
   /// 获取当前配置的 baseUrl（支持chat和tts类型）
   String get baseUrl {
@@ -43,10 +47,13 @@ class ApiConfig {
 
   /// 获取当前配置的默认模型名（支持chat和tts类型）
   String get provider {
-    final name = normalizeModelName(modelName);
     if (type == 'tts') {
-      return ApiConstants.ttsModels[name] ?? '';
+      // TTS 配置的 modelName 直接存 API 模型名（如 speech-2.8-hd / seed-tts-2.0），
+      // provider 即 modelName 本身；旧数据（显示名）走 ttsModels 兼容映射。
+      return ApiConstants.ttsModels[modelName] ??
+          (ApiConstants.ttsModels.containsValue(modelName) ? modelName : '');
     }
+    final name = normalizeModelName(modelName);
     return ApiConstants.defaultModels[name] ?? '';
   }
 
@@ -73,12 +80,13 @@ class ApiConfig {
 
 @collection
 class TosConfig{
-  Id id = Isar.autoIncrement; // 添加自增ID
+  int id; 
   String ak;
   String sk;
   String bucket = 'summer-test'; 
 
   TosConfig({
+    this.id = 0,
     required this.ak,
     required this.sk,
     required this.bucket,
@@ -87,10 +95,11 @@ class TosConfig{
 
 @collection
 class LocationConfig{
-  Id id = Isar.autoIncrement; // 添加自增ID
+  int id; // 添加自增ID
   String key;
 
   LocationConfig({
+    this.id = 0,
     required this.key,
   });
 }
@@ -98,11 +107,11 @@ class LocationConfig{
 /// 应用设置模型，适配 Isar 数据库
 @collection
 class AppSettings {
-  Id id = 1; // 固定为1，保证全局唯一
+  int id = 1; // 固定为1，保证全局唯一
 
   // API配置列表
-  final apiProviders = IsarLinks<ApiConfig>();
-  final tosConfigs = IsarLinks<TosConfig>();
+  final List<int> apiProviders = [];
+  final List<int> tosConfigs = [];
 
   AppSettings();
 }

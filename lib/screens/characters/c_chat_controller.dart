@@ -104,7 +104,7 @@ class CharacterChatController extends ChangeNotifier {
   Future<void> _loadSessionAndMessages() async {
     try {
       _characterCard = await IsarStorageService.getCharacterCardById(characterCardId);
-      _chatSession = _characterCard!.session.value;
+      _chatSession = await IsarStorageService.getSession(_characterCard!.session);
       _messages = await IsarStorageService.getMessages(_chatSession!.id);
       
       _initManagers();
@@ -151,6 +151,7 @@ class CharacterChatController extends ChangeNotifier {
     if (_isLoading) return;
     await _performWithLoadingState(() async {
       _messages = await IsarStorageService.getMessages(_chatSession!.id);
+      _initManagers(); // 重建 managers，使其持有最新的 _messages 引用
     });
   }
 
@@ -208,6 +209,11 @@ class CharacterChatController extends ChangeNotifier {
       await IsarStorageService.updateMessage(lastAssistant);
     }
     final nextVersionOrder = lastAssistant.versionOrder + 1;
+    
+    // ===== 临时调试日志 =====
+    debugPrint('DBG [REGEN] lastAssistant: id=${lastAssistant.id} vg=$groupId vOrder=${lastAssistant.versionOrder} '
+        'chosen=${lastAssistant.isChosen} content=${lastAssistant.content.length > 30 ? lastAssistant.content.substring(0, 30) : lastAssistant.content}');
+    // ========================
     
     // 将旧版本标记为非选中（包括同组内所有隐藏消息）
     await _versionGroupManager.markVersionUnchosen(groupId);
@@ -352,9 +358,12 @@ class CharacterChatController extends ChangeNotifier {
         
         // 若无工具调用，结束生成
         if (!result.hasToolCalls) {
+          // 提前捕获聚合消息 id：_completeToolSession 会将其置 null，
+          // 若之后才读取会得到 null→0，导致所有朗读共用缓存 key 0 而播放旧音频
+          final aggregatedMessageId = _currentAggregatedMessage?.id;
           await _completeToolSession(accumulatedFinalContent);
           if (_characterCard?.autoReadReply == true && accumulatedFinalContent.isNotEmpty) {
-            VoiceService().textToSpeech(accumulatedFinalContent, _currentAggregatedMessage?.id ?? '');
+            VoiceService().textToSpeech(accumulatedFinalContent, aggregatedMessageId ?? 0);
           }
           break;
         }
@@ -504,7 +513,7 @@ class CharacterChatController extends ChangeNotifier {
       session.characterCard = _characterCard;
       
       final userMsg = ChatMessage.createSystemMessage(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        id: DateTime.now().millisecondsSinceEpoch,
         sessionId: _chatSession!.id,
         content: text,
       );
@@ -569,9 +578,27 @@ class CharacterChatController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// 从数据库重新加载角色卡 / 关联会话 / 消息并重建管理器。
+  /// 用于「云端导入并覆盖角色卡」等场景：下载会生成新的 session，
+  /// 本控制器持有的旧引用已失效，需整体刷新。
+  Future<void> reloadFromDatabase() async {
+    try {
+      _characterCard =
+          await IsarStorageService.getCharacterCardById(characterCardId);
+      if (_characterCard == null) return;
+      _chatSession = await IsarStorageService.getSession(_characterCard!.session);
+      if (_chatSession == null) return;
+      _messages = await IsarStorageService.getMessages(_chatSession!.id);
+      _initManagers();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('重新加载角色会话失败: $e');
+    }
+  }
+
   Future<void> _saveUserMessage(String content, {bool isImage = false}) async {
     final userMsg = ChatMessage.createUserMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: DateTime.now().millisecondsSinceEpoch,
       sessionId: _chatSession!.id,
       content: isImage ? content : '{time:${DateTime.now()},\ntext:$content}',
     );
@@ -588,7 +615,7 @@ class CharacterChatController extends ChangeNotifier {
 
   ChatMessage _createAssistantMessage(String content, int round) {
     return ChatMessage.createAssistantMessage(
-      id: '${DateTime.now().millisecondsSinceEpoch}_$round',
+      id: DateTime.now().millisecondsSinceEpoch + round,
       sessionId: _chatSession!.id,
       content: content,
     );
@@ -614,7 +641,7 @@ class CharacterChatController extends ChangeNotifier {
   void _handleError(dynamic error) {
     developer.log('系统错误: $error', name: 'CharacterChatController', error: error);
     final errorMsg = ChatMessage.createNoticeMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: DateTime.now().millisecondsSinceEpoch,
       sessionId: _chatSession!.id,
       content: "系统错误：${error.toString()}",
     );

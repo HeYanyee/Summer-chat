@@ -12,13 +12,13 @@ class CharacterDetailsPage extends StatefulWidget {
   final Function(CharacterCard) onSettingsSaved; // 添加回调函数
 
   const CharacterDetailsPage({
-    Key? key, 
+    super.key,
     required this.card,
     required this.onSettingsSaved, // 接收回调
-  }) : super(key: key);
+  });
 
   @override
-  _CharacterDetailsPageState createState() => _CharacterDetailsPageState();
+  State<CharacterDetailsPage> createState() => _CharacterDetailsPageState();
 }
 class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
   late TextEditingController _descController;
@@ -38,9 +38,8 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
   late bool _enableTools;
   late bool _includeThinking;
 
-  bool _refreshEnabled = false;
-
   bool _isUploading = false; // 上传中状态
+  bool _isDownloading = false; // 下载（导入）中状态
 
 
   ChatSession? currentSession;
@@ -48,9 +47,7 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
   @override
   void initState() {
     super.initState();
-    currentSession = widget.card.session.value;
-    
-    // 初始化控制器并使用 widget.card 中的值
+    // 同步初始化控制器（initState 不能是 async，否则首帧构建时 late 字段未初始化会崩溃）
     _descController = TextEditingController(text: widget.card.description);
     _longHistoryController = TextEditingController(text: widget.card.longMemory);
     _shortHistoryController = TextEditingController(text: widget.card.shortMemory);
@@ -59,21 +56,77 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
     _systemPromptController = TextEditingController();
     _refreshCount = widget.card.refreshCount ?? -1;
     _refreshThreshold = widget.card.refreshThreshold ?? 50; // 默认50次
-    _refreshEnabled = _refreshCount != -1;
     _hideReasoningBubbles = widget.card.hideReasoningBubbles ?? false; 
     _autoReadReply = widget.card.autoReadReply ?? false; 
 
-    
-    if (currentSession != null) {
-      _systemPrompt = currentSession!.systemPrompt;
-      _apiSource = currentSession!.apiSource;
-      _maxTokens = currentSession!.maxTokens;
-      _maxContextLength = currentSession!.maxContextLength;
-      _systemPromptController.text = _systemPrompt;
-      _enableTools = currentSession!.enabledTools;
-      _includeThinking = currentSession!.includeThinking;
-    }
+    // 会话相关字段先用默认值，避免首帧构建崩溃
+    _systemPrompt = '';
+    _apiSource = ApiConstants.defaultModels.keys.isNotEmpty
+        ? ApiConstants.defaultModels.keys.first
+        : '暂未设置';
+    _maxTokens = 2000;
+    _maxContextLength = 20;
+    _enableTools = false;
+    _includeThinking = false;
 
+    // 异步加载会话
+    _loadSession();
+  }
+
+  Future<void> _loadSession() async {
+    final session = await IsarStorageService.getSession(widget.card.session);
+    if (!mounted) return;
+    setState(() {
+      currentSession = session;
+      if (currentSession != null) {
+        _systemPrompt = currentSession!.systemPrompt;
+        _apiSource = currentSession!.apiSource;
+        _maxTokens = currentSession!.maxTokens;
+        _maxContextLength = currentSession!.maxContextLength;
+        _systemPromptController.text = _systemPrompt;
+        _enableTools = currentSession!.enabledTools;
+        _includeThinking = currentSession!.includeThinking;
+      }
+    });
+    _validateAndFixApiSource();
+  }
+
+  /// 强制重新加载角色卡（含角色详细信息与 session）。
+  /// 在「从云端导入并覆盖角色卡」「导入并覆盖聊天记录」之后调用：
+  /// 数据库内容已被覆盖，需重新读取刷新本页展示的数据；
+  /// 注意云端下载会生成新 session，必须使用新角色卡上的 session id。
+  Future<void> _reloadCard() async {
+    if (!mounted) return;
+    // 1. 重新读取角色卡（下载覆盖后数据库内容已更新，id 保持不变）
+    final card = await IsarStorageService.getCharacterCardById(widget.card.id);
+    if (card == null || !mounted) return;
+    setState(() {
+      _descController.text = card.description;
+      _longHistoryController.text = card.longMemory;
+      _shortHistoryController.text = card.shortMemory;
+      _avatarController.text = card.avatar ?? '';
+      _shortDescController.text = card.shortDescription ?? '';
+      _refreshCount = card.refreshCount ?? -1;
+      _refreshThreshold = card.refreshThreshold ?? 50;
+      _hideReasoningBubbles = card.hideReasoningBubbles ?? false;
+      _autoReadReply = card.autoReadReply ?? false;
+    });
+
+    // 2. 重新加载关联会话（下载覆盖会生成新 session）
+    final session = await IsarStorageService.getSession(card.session);
+    if (!mounted) return;
+    setState(() {
+      currentSession = session;
+      if (currentSession != null) {
+        _systemPrompt = currentSession!.systemPrompt;
+        _apiSource = currentSession!.apiSource;
+        _maxTokens = currentSession!.maxTokens;
+        _maxContextLength = currentSession!.maxContextLength;
+        _systemPromptController.text = _systemPrompt;
+        _enableTools = currentSession!.enabledTools;
+        _includeThinking = currentSession!.includeThinking;
+      }
+    });
     _validateAndFixApiSource();
   }
 
@@ -90,6 +143,9 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
 
   Future<void> _saveSettings() async {
     try {
+      if (currentSession == null) {
+        throw Exception('会话尚未加载完成，请稍后再试');
+      }
       await currentSession!.updateSettings(
         systemPrompt: _systemPromptController.text,
         apiSource: _apiSource,
@@ -110,11 +166,12 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
         hideReasoningBubbles: _hideReasoningBubbles,
         autoReadReply: _autoReadReply, 
       )..id = widget.card.id;
-      updatedCard.session.value=currentSession;
+      updatedCard.session=currentSession!.id;
       await IsarStorageService.saveCharacterCard(updatedCard);
       // 触发回调
       widget.onSettingsSaved(updatedCard);
       
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('设置已保存'),
@@ -123,6 +180,7 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
       );
       Navigator.pop(context);
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('保存失败: $e')),
       );
@@ -140,13 +198,6 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
     super.dispose();
   }
 
-  void _onRefreshToggle(bool value) {
-    setState(() {
-      _refreshEnabled = value;
-      _refreshCount = value ? 0 : -1;
-    });
-  }
-
   void _onHideReasoningToggle(bool value) {
     setState(() {
       _hideReasoningBubbles = value;
@@ -162,7 +213,7 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.warmGrey200, 
+      backgroundColor: Theme.of(context).colorScheme.surface, 
       appBar: AppBar(
         title: Text("${widget.card.name} - 详细信息"),
         actions: [
@@ -274,7 +325,7 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
         Switch(
           value: _includeThinking,
           onChanged: (v) => setState(() => _includeThinking = v),
-          activeColor: AppColors.primary,
+          activeThumbColor: AppColors.primary,
         ),
       ],
     );
@@ -288,7 +339,7 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
         Switch(
           value: _autoReadReply,
           onChanged: (v) => setState(() => _autoReadReply = v),
-          activeColor: AppColors.primary,
+          activeThumbColor: AppColors.primary,
         ),
       ],
     );
@@ -308,36 +359,6 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
     );
   }
 
-  Widget _buildRefreshSwitch() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              "自动更新近期记忆",
-              style: TextStyle(fontSize: 16),
-            ),
-            Switch(
-              value: _refreshEnabled,
-              onChanged: _onRefreshToggle,
-              activeColor: AppColors.primary,
-            ),
-          ],
-        ),
-        if (_refreshEnabled)
-          Padding(
-            padding: const EdgeInsets.only(top: 4.0),
-            child: Text(
-              "再过${_refreshThreshold - _refreshCount}轮对话自动更新近期记忆。该选项同步开启动态上下文。",
-              style: TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-          ),
-      ],
-    );
-  }
-
   Widget _buildHideReasoningSwitch() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -349,7 +370,7 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
         Switch(
           value: _hideReasoningBubbles,
           onChanged: _onHideReasoningToggle,
-          activeColor: AppColors.primary,
+          activeThumbColor: AppColors.primary,
         ),
       ],
     );
@@ -366,7 +387,7 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
         Switch(
           value: _enableTools,
           onChanged: _onEnableToolsToggle,
-          activeColor: AppColors.primary,
+          activeThumbColor: AppColors.primary,
         ),
       ],
     );
@@ -513,33 +534,6 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
     );
   }
 
-  Widget _buildRefreshThresholdSlider() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text("自动更新记忆界限", style: TextStyle(fontSize: 16)),
-            Text("$_refreshThreshold 轮对话"),
-          ],
-        ),
-        Slider(
-          value: _refreshThreshold.toDouble(),
-          min: 10,  
-          max: 50, 
-          divisions: 4,
-          label: "$_refreshThreshold",
-          onChanged: (value) => setState(() => _refreshThreshold = value.toInt()),
-        ),
-        const Text(
-          "每经过给定轮数的对话自动刷新短期记忆。",
-          style: TextStyle(fontSize: 12, color: Colors.grey),
-        ),
-      ],
-    );
-  }
-
   // 添加头像选择方法
   Future<void> _pickAvatar() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -638,6 +632,7 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
             context: context,
           );
         } catch (e) {
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('导出失败: $e')),
           );
@@ -692,12 +687,15 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
               currentSession!.id,
               newMessages,
             );
+            // 导入后强制重新加载角色卡（会话 lastMsg 等信息已变化）
+            await _reloadCard();
+            if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('聊天记录导入并覆盖成功！')),
             );
-            setState(() {}); // 刷新页面
           }
         } catch (e) {
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('导入失败: $e')),
           );
@@ -726,11 +724,46 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
     );
   }
 
+  /// 通用确认弹窗（与笔记云同步的确认弹窗风格一致）
+  Future<bool> _confirmCloudDialog(
+    String title,
+    String content,
+    String confirmText,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(content),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(confirmText),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
+  }
+
   Widget _buildUploadButton() {
     return InkWell(
       onTap: _isUploading
           ? null
           : () async {
+              // 确认弹窗（与笔记上传一致）
+              final confirmed = await _confirmCloudDialog(
+                '上传角色卡至云端',
+                '确定要将「${widget.card.name}」的角色卡'
+                    '（含关联会话与聊天记录）上传到云端吗？\n\n'
+                    '同名云端文件将被覆盖。',
+                '上传',
+              );
+              if (!confirmed || !mounted) return;
               setState(() {
                 _isUploading = true;
               });
@@ -740,6 +773,7 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
                   context: context,
                 );
               } catch (e) {
+                if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('上传失败: $e')),
                 );
@@ -783,18 +817,41 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
 
   Widget _buildDownloadButton() {
     return InkWell(
-      onTap: () async {
-        try {
-           await IsarStorageService.downloadFullCharacter(
-            widget.card.name,
-            context: context,
-          );
-        } catch (e) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('导入失败: $e')),
-          );
-        }
-      },
+      onTap: _isDownloading
+          ? null
+          : () async {
+              // 确认弹窗（与笔记下载一致）
+              final confirmed = await _confirmCloudDialog(
+                '从云端导入并覆盖角色卡',
+                '确定要从云端下载「${widget.card.name}」的角色卡吗？\n\n'
+                    '下载后将覆盖本地角色卡、关联会话与聊天记录，'
+                    '此操作不可撤销。',
+                '导入',
+              );
+              if (!confirmed || !mounted) return;
+              setState(() {
+                _isDownloading = true;
+              });
+              try {
+                await IsarStorageService.downloadFullCharacter(
+                  widget.card.name,
+                  context: context,
+                );
+                // 下载覆盖后强制重新加载角色卡（含新 session）
+                await _reloadCard();
+              } catch (e) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('导入失败: $e')),
+                );
+              } finally {
+                if (mounted) {
+                  setState(() {
+                    _isDownloading = false;
+                  });
+                }
+              }
+            },
       borderRadius: BorderRadius.circular(4),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -811,7 +868,13 @@ class _CharacterDetailsPageState extends State<CharacterDetailsPage> {
                 color: Colors.black87,
               ),
             ),
-            Icon(Icons.download, color: Theme.of(context).primaryColor),
+            _isDownloading
+                ? SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(Icons.download, color: Theme.of(context).primaryColor),
           ],
         ),
       ),

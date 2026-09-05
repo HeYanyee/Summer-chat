@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../services/storage_service.dart';
 import '../../services/voice_service.dart';
 import '../../services/tos_service.dart';
-import '../../utils/constants.dart';
 import 'chat_controller.dart';
 import '../../widgets/chat_menu.dart';
 import '../../widgets/input_area.dart';
@@ -29,7 +28,6 @@ class _ChatPageState extends State<ChatPage> {
   bool _isFocused = false;
   bool _showEmojiPicker = false;
   String? _selectedImagePath;
-  String? _imageDesc;
 
 
   @override
@@ -117,10 +115,10 @@ class _ChatPageState extends State<ChatPage> {
       allowMultiple: false,
     );
     if (result == null || result.files.isEmpty) return;
+    if (!mounted) return;
 
     setState(() {
       _selectedImagePath = result.files.single.path;
-      _imageDesc = '';
     });
 
     // 2. 弹窗输入说明
@@ -155,7 +153,6 @@ class _ChatPageState extends State<ChatPage> {
                 Navigator.pop(context);
                 setState(() {
                   _selectedImagePath = null;
-                  _imageDesc = null;
                 });
               },
               child: const Text('取消'),
@@ -173,6 +170,7 @@ class _ChatPageState extends State<ChatPage> {
                 try {
                   url = await TosService.uploadFileAndGetUrl(_selectedImagePath!);
                 } catch (e) {
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('图片上传失败: $e')),
                   );
@@ -197,7 +195,6 @@ class _ChatPageState extends State<ChatPage> {
 
                 setState(() {
                   _selectedImagePath = null;
-                  _imageDesc = null;
                 });
               },
               child: const Text('发送'),
@@ -216,8 +213,8 @@ class _ChatPageState extends State<ChatPage> {
       MaterialPageRoute(
         builder: (context) => ChatSettingsPage(
           session: _chatController.session!,
-          onSettingsSaved: (updatedSession) {
-            IsarStorageService.updateSession(updatedSession);
+          onSettingsSaved: (updatedSession) async {
+            await IsarStorageService.updateSession(updatedSession);
             setState(() {
             _chatController.session = updatedSession; // 刷新控制器里的 session
           });
@@ -301,12 +298,12 @@ class _ChatPageState extends State<ChatPage> {
                             final idx = siblings.indexWhere((m) => m.id == msg.id);
                             verIdx = idx == -1 ? null : idx + 1;
                             if (verIdx != null) {
-                              if (verIdx! > 1) {
+                              if (verIdx > 1) {
                                 prevCb = () async {
                                   await _chatController.chooseVersion(siblings[verIdx! - 2]);
                                 };
                               }
-                              if (verIdx! < verTotal!) {
+                              if (verIdx < verTotal) {
                                 nextCb = () async {
                                   await _chatController.chooseVersion(siblings[verIdx!]);
                                 };
@@ -347,8 +344,8 @@ class _ChatPageState extends State<ChatPage> {
                           child: ChatMenu(
                             onEmoji: _toggleEmojiPicker,
                             onImage: _showImageUploadDialog, // 直接传递方法
-                            onFile: () => print("文件上传"),
-                            onVoice: () => print("语音输入"),
+                            onFile: () => debugPrint("文件上传"),
+                            onVoice: () => debugPrint("语音输入"),
                           ),
                         ),
                       if (_showEmojiPicker) // 新增：表情选择器

@@ -77,9 +77,9 @@ class _CharacterListPageState extends State<CharacterListPage> {
     }
   }
 
-  String? formatUserContent(String? user_content) {
-    if (user_content == null || user_content.isEmpty) return null;
-    String content = user_content;
+  String? formatUserContent(String? userContent) {
+    if (userContent == null || userContent.isEmpty) return null;
+    String content = userContent;
     content = content.replaceAll(RegExp(r'<thinking>.*?</thinking>', dotAll: true), '');
     // 尝试解析形如 {time:...,text:...} 的内容，只显示 text 字段
     final reg = RegExp(r'^\{.*?text:(.*)\}$', dotAll: true);
@@ -94,90 +94,94 @@ class _CharacterListPageState extends State<CharacterListPage> {
 
   // 构建会话项
   Widget _buildSessionItem(BuildContext context, CharacterCard card) {
-    final chatSession = card.session.value;
-    
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: ListTile(
-        leading: FutureBuilder<String?>(
-          future: (IsarStorageService.getCharacterAvatarById(card.id)),//TODO:需要修改
-          builder: (context, snapshot) {
-            // 头像获取成功
-            if (snapshot.hasData && snapshot.data != null && snapshot.data!.isNotEmpty) {
-              return CircleAvatar(
-                backgroundImage: FileImage(File(snapshot.data!)),
-                radius: 24,
-              );
-            }
-            // 无头像时显示默认图标
-            return const CircleAvatar(
-              child: Icon(Icons.person),
-              radius: 24,
-              backgroundColor: AppColors.primary,
-            );
-          },
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                card.name, // 使用角色名作为标题
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
+    return FutureBuilder<ChatSession?>(
+      future: IsarStorageService.getSession(card.session),
+      builder: (context, snapshot) {
+        final chatSession = snapshot.data;
+
+        return Container(
+          margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+          child: ListTile(
+            tileColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            leading: FutureBuilder<String?>(
+              future: (IsarStorageService.getCharacterAvatarById(card.id)),
+              builder: (context, snapshot) {
+                // 头像获取成功（检查文件是否存在，避免跨平台旧路径导致加载异常）
+                final avatarPath = snapshot.data;
+                if (avatarPath != null && avatarPath.isNotEmpty && File(avatarPath).existsSync()) {
+                  return CircleAvatar(
+                    backgroundImage: FileImage(File(avatarPath)),
+                    radius: 24,
+                  );
+                }
+                // 无头像时显示默认图标
+                return const CircleAvatar(
+                  radius: 24,
+                  backgroundColor: AppColors.primary,
+                  child: Icon(Icons.person),
+                );
+              },
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    card.name, // 使用角色名作为标题
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                overflow: TextOverflow.ellipsis,
+                if (chatSession?.lastMsgTime != null)
+                  Text(
+                    formatSessionTime(chatSession!.lastMsgTime!),
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey,
+                    ),
+                  ),
+              ],
+            ),
+            subtitle: Text(
+              (formatUserContent(chatSession?.lastMsgContent) ?? '还没有消息'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.black54,
               ),
             ),
-            if (chatSession?.lastMsgTime != null)
-              Text(
-                formatSessionTime(chatSession!.lastMsgTime!),
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                ),
-              ),
-          ],
-        ),
-        subtitle: Text(
-          (formatUserContent(chatSession?.lastMsgContent) ?? '还没有消息'),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 14,
-            color: Colors.black54,
-          ),
-        ),
-        onTap: () async {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => CharacterChatPage(characterCardId: card.id)),
-          );
-          if (mounted) {  // 加载修改了的会话
-            final updatedCard = await IsarStorageService.getCharacterCardById(card.id);
-            if (updatedCard != null) {
-              setState(() {
-                final index = characterCards.indexWhere((c) => c.id == card.id);
-                if (index != -1) {
-                  characterCards[index] = updatedCard;
+            onTap: () async {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => CharacterChatPage(characterCardId: card.id)),
+              );
+              if (mounted) {  // 加载修改了的会话
+                final updatedCard = await IsarStorageService.getCharacterCardById(card.id);
+                if (updatedCard != null) {
+                  setState(() {
+                    final index = characterCards.indexWhere((c) => c.id == card.id);
+                    if (index != -1) {
+                      characterCards[index] = updatedCard;
+                    }
+                  });
                 }
-              });
-            }
-          }
-        },
-      ),
+              }
+            },
+          ),
+        );
+      },
     );
   }
 
   // 新建角色并导航到配置页
   void _createNewCharacterAndNavigate() {
-    final newCharacter = CharacterCard()
+    final newCharacter = CharacterCard(0)
       ..name = ""
       ..description = ""
       ..longMemory = ""

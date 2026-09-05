@@ -5,7 +5,6 @@ import '../models/chat_message.dart';
 import '../models/tool.dart'; // 新增导入
 import '../utils/constants.dart';
 import 'package:flutter/services.dart';
-import '../services/storage_service.dart';
 import '../services/voice_service.dart';
 import '../services/message_parser.dart'; // 新增导入
 
@@ -82,9 +81,6 @@ class ChatBubble extends StatelessWidget {
     final bubbleColor = colors['bubble']!;
     final textColor = colors['text']!;
 
-    // 检查是否是assistant角色
-    final isAssistant = role == 'assistant';
-
     return GestureDetector(
       onSecondaryTapDown:
           (details) => _showPopupMenu(context, details.globalPosition),
@@ -133,44 +129,12 @@ class ChatBubble extends StatelessWidget {
                   ),
                 ),
 
-                // 播放按钮（仅assistant角色）
-                if (isAssistant)
+                // 语音播放按钮（右下角，浅灰色；用户消息不显示）
+                if (role != 'user')
                   Positioned(
                     bottom: 8,
                     right: 8,
-                    child: Material(
-                      color: Colors.transparent,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        onTap: () async {
-                          try {
-                            if (onStartLoading != null) onStartLoading!();
-                            final content = MessageParser.getDisplayContent(
-                              message,
-                            );
-                            await VoiceService().textToSpeech(
-                              content,
-                              message.id,
-                            );
-                          } catch (e) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('播放失败: ${e.toString()}')),
-                            );
-                          } finally {
-                            if (onStopLoading != null) onStopLoading!();
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(20),
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          child: const Icon(
-                            Icons.mic,
-                            size: 18,
-                            color: AppColors.warmGrey200,
-                          ),
-                        ),
-                      ),
-                    ),
+                    child: _buildVoiceButton(context),
                   ),
               ],
             ),
@@ -229,6 +193,41 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
+  /// 语音播放按钮：右下角浅灰色小图标，点击朗读气泡内容
+  Widget _buildVoiceButton(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      shape: const CircleBorder(),
+      child: InkWell(
+        onTap: () async {
+          try {
+            // 读取显示内容（工具会话取 finalContent，普通消息取 content）
+            final content = MessageParser.getDisplayContent(message);
+            if (content.trim().isEmpty) return;
+            if (onStartLoading != null) onStartLoading!();
+            await VoiceService().textToSpeech(content, message.id);
+          } catch (e) {
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('播放失败: ${e.toString()}')),
+            );
+          } finally {
+            if (onStopLoading != null) onStopLoading!();
+          }
+        },
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          child: Icon(
+            Icons.volume_up,
+            size: 16,
+            color: Colors.grey.shade400,
+          ),
+        ),
+      ),
+    );
+  }
+
   /// 构建工具会话聚合消息
   Widget _buildToolSessionMessage(BuildContext context) {
     final sessionData = MessageParser.parseToolSession(message);
@@ -237,7 +236,6 @@ class ChatBubble extends StatelessWidget {
     }
 
     final session = sessionData.session;
-    final isExpanded = sessionData.isExpanded;
     final colors = roleColors['assistant']!;
     final bubbleColor = colors['bubble']!;
     final textColor = colors['text']!;
@@ -256,45 +254,56 @@ class ChatBubble extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 主消息气泡
-            Container(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.of(context).size.width * 0.8,
-              ),
-              decoration: BoxDecoration(
-                color: bubbleColor,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(16),
-                  topRight: Radius.circular(16),
-                  bottomLeft: Radius.circular(4),
-                  bottomRight: Radius.circular(16),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 主要内容，支持与普通assistant消息一致的<thinking>显示格式
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 10,
-                    ),
-                    child: _buildAssistantMessageWithThinking(
-                      session.finalContent ?? '',
-                      textColor,
-                      bubbleColor,
+            Stack(
+              alignment: Alignment.bottomRight,
+              children: [
+                Container(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.of(context).size.width * 0.8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: bubbleColor,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(16),
+                      topRight: Radius.circular(16),
+                      bottomLeft: Radius.circular(4),
+                      bottomRight: Radius.circular(16),
                     ),
                   ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // 主要内容，支持与普通assistant消息一致的<thinking>显示格式
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        child: _buildAssistantMessageWithThinking(
+                          session.finalContent ?? '',
+                          textColor,
+                          bubbleColor,
+                        ),
+                      ),
 
-                  // 工具调用详情（可折叠）
-                  if (session.rounds.isNotEmpty)
-                    _buildToolDetailsSection(
-                      context,
-                      session,
-                      textColor,
-                      bubbleColor,
-                    ),
-                ],
-              ),
+                      // 工具调用详情（可折叠）
+                      if (session.rounds.isNotEmpty)
+                        _buildToolDetailsSection(
+                          context,
+                          session,
+                          textColor,
+                          bubbleColor,
+                        ),
+                    ],
+                  ),
+                ),
+                // 语音播放按钮（右下角）
+                Positioned(
+                  bottom: 8,
+                  right: 8,
+                  child: _buildVoiceButton(context),
+                ),
+              ],
             ),
 
             // 时间戳和版本指示器（与assistant消息保持一致）
@@ -352,7 +361,7 @@ class ChatBubble extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: _getStatusColor(session.status).withOpacity(0.2),
+                        color: _getStatusColor(session.status).withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -392,14 +401,14 @@ class ChatBubble extends StatelessWidget {
         bottomRight: Radius.circular(8),
       ),
         border: Border(
-          top: BorderSide(color: textColor.withOpacity(0.1), width: 1),
+          top: BorderSide(color: textColor.withValues(alpha: 0.1), width: 1),
         ),
       ),
       child: ExpansionTile(
-        leading: Icon(Icons.build, size: 16, color: textColor.withOpacity(0.6)),
+        leading: Icon(Icons.build, size: 16, color: textColor.withValues(alpha: 0.6)),
         title: Text(
           '工具调用 · $totalCalls次调用 · ${session.rounds.length}轮',
-          style: TextStyle(fontSize: 12, color: textColor.withOpacity(0.6)),
+          style: TextStyle(fontSize: 12, color: textColor.withValues(alpha: 0.6)),
         ),
         subtitle:
             failCount > 0
@@ -407,14 +416,14 @@ class ChatBubble extends StatelessWidget {
                   '⚠️ $failCount 个工具调用失败',
                   style: TextStyle(
                     fontSize: 11,
-                    color: Colors.red.withOpacity(0.7),
+                    color: Colors.red.withValues(alpha: 0.7),
                   ),
                 )
                 : null,
         trailing: Icon(
           Icons.keyboard_arrow_down,
           size: 16,
-          color: textColor.withOpacity(0.6),
+          color: textColor.withValues(alpha: 0.6),
         ),
         children: [
           ...session.rounds.map(
@@ -457,7 +466,7 @@ class ChatBubble extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: textColor.withOpacity(0.05),
+        color: textColor.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(
@@ -468,7 +477,7 @@ class ChatBubble extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: textColor.withOpacity(0.7),
+              color: textColor.withValues(alpha: 0.7),
             ),
           ),
           // 新增：显示AI的中间思考
@@ -477,7 +486,7 @@ class ChatBubble extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.blue.withOpacity(0.1),
+              color: Colors.blue.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(6),
               border: Border(left: BorderSide(color: Colors.blue, width: 3)),
             ),
@@ -531,7 +540,7 @@ class ChatBubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: statusColor.withOpacity(0.3), width: 1),
+        border: Border.all(color: statusColor.withValues(alpha: 0.3), width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,7 +568,7 @@ class ChatBubble extends StatelessWidget {
                   '${result.executionTime.inMilliseconds}ms',
                   style: TextStyle(
                     fontSize: 10,
-                    color: textColor.withOpacity(0.5),
+                    color: textColor.withValues(alpha: 0.5),
                   ),
                 ),
             ],
@@ -571,7 +580,7 @@ class ChatBubble extends StatelessWidget {
                 '参数: ${_formatArguments(toolCall.arguments)}',
                 style: TextStyle(
                   fontSize: 10,
-                  color: textColor.withOpacity(0.5),
+                  color: textColor.withValues(alpha: 0.5),
                   fontFamily: 'monospace',
                 ),
                 maxLines: 2,
@@ -585,7 +594,7 @@ class ChatBubble extends StatelessWidget {
                 '结果: ${result.summary}',
                 style: TextStyle(
                   fontSize: 10,
-                  color: textColor.withOpacity(0.6),
+                  color: textColor.withValues(alpha: 0.6),
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -598,7 +607,7 @@ class ChatBubble extends StatelessWidget {
                 '错误: ${result.error}',
                 style: TextStyle(
                   fontSize: 10,
-                  color: Colors.red.withOpacity(0.7),
+                  color: Colors.red.withValues(alpha: 0.7),
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -674,26 +683,37 @@ class ChatBubble extends StatelessWidget {
     final bubbleColor = colors['bubble']!;
     final textColor = colors['text']!;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.of(context).size.width * 0.8,
-      ),
-      decoration: BoxDecoration(
-        color: bubbleColor,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-          bottomLeft: Radius.circular(4),
-          bottomRight: Radius.circular(16),
+    return Stack(
+      alignment: Alignment.bottomRight,
+      children: [
+        Container(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.8,
+          ),
+          decoration: BoxDecoration(
+            color: bubbleColor,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(16),
+              topRight: Radius.circular(16),
+              bottomLeft: Radius.circular(4),
+              bottomRight: Radius.circular(16),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Text(
+              message.content,
+              style: TextStyle(color: textColor, fontSize: fontSize),
+            ),
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: Text(
-          message.content,
-          style: TextStyle(color: textColor, fontSize: fontSize),
+        // 语音播放按钮（右下角）
+        Positioned(
+          bottom: 8,
+          right: 8,
+          child: _buildVoiceButton(context),
         ),
-      ),
+      ],
     );
   }
 
@@ -750,6 +770,7 @@ class ChatBubble extends StatelessWidget {
               await onRollbackRequested(message);
               onRollbackComplete();
             } catch (e) {
+              if (!context.mounted) return;
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text('回溯失败: ${e.toString()}')));
@@ -816,9 +837,9 @@ class ChatBubble extends StatelessWidget {
       case 'assistant_reasoning':
         return Container(
           decoration: BoxDecoration(
-            color: bubbleColor.withOpacity(0.1),
+            color: bubbleColor.withValues(alpha: 0.1),
             border: Border(
-              left: BorderSide(color: textColor.withOpacity(0.5), width: 4.0),
+              left: BorderSide(color: textColor.withValues(alpha: 0.5), width: 4.0),
             ),
           ),
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -884,7 +905,7 @@ class ChatBubble extends StatelessWidget {
                   '思考中...',
                   style: TextStyle(
                     fontSize: 12,
-                    color: textColor.withOpacity(0.4),
+                    color: textColor.withValues(alpha: 0.4),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -893,7 +914,7 @@ class ChatBubble extends StatelessWidget {
                     color: AppColors.warmGrey200,
                     border: Border(
                       left: BorderSide(
-                        color: textColor.withOpacity(0.5),
+                        color: textColor.withValues(alpha: 0.5),
                         width: 4.0,
                       ),
                     ),
@@ -915,7 +936,7 @@ class ChatBubble extends StatelessWidget {
                     '思考已结束',
                     style: TextStyle(
                       fontSize: 12,
-                      color: textColor.withOpacity(0.4),
+                      color: textColor.withValues(alpha: 0.4),
                     ),
                     textAlign: TextAlign.right,
                   ),
@@ -1235,7 +1256,7 @@ class CodeElementBuilder extends MarkdownElementBuilder {
             ),
           Container(
             decoration: BoxDecoration(
-              color: bubbleColor.withOpacity(0.1),
+              color: bubbleColor.withValues(alpha: 0.1),
               borderRadius:
                   language != null
                       ? const BorderRadius.only(
@@ -1244,7 +1265,7 @@ class CodeElementBuilder extends MarkdownElementBuilder {
                       )
                       : BorderRadius.circular(6),
               border: Border.all(
-                color: bubbleColor.withOpacity(0.3),
+                color: bubbleColor.withValues(alpha: 0.3),
                 width: 1.0,
               ),
             ),
@@ -1265,7 +1286,7 @@ class CodeElementBuilder extends MarkdownElementBuilder {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: bubbleColor.withOpacity(0.2),
+          color: bubbleColor.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(4),
         ),
         child: Text(
@@ -1293,16 +1314,16 @@ class BlockquoteBuilder extends MarkdownElementBuilder {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: bubbleColor.withOpacity(0.1),
+        color: bubbleColor.withValues(alpha: 0.1),
         border: Border(
-          left: BorderSide(color: bubbleColor.withOpacity(0.5), width: 4.0),
+          left: BorderSide(color: bubbleColor.withValues(alpha: 0.5), width: 4.0),
         ),
       ),
       child: Text(
         element.textContent,
         style: TextStyle(
           fontStyle: FontStyle.italic,
-          color: bubbleColor.withOpacity(0.8),
+          color: bubbleColor.withValues(alpha: 0.8),
         ),
       ),
     );

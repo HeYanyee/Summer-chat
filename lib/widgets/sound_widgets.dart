@@ -55,7 +55,7 @@ class CategoryTabs extends StatelessWidget {
             controller.selectedCategory.value = category;
           },
           backgroundColor: Colors.grey[50],
-          selectedColor: AppColors.primary.withOpacity(0.15),
+          selectedColor: AppColors.primary.withValues(alpha: 0.15),
           checkmarkColor: AppColors.primary,
           labelStyle: TextStyle(
             color: isSelected ? AppColors.primary : Colors.grey[700],
@@ -107,7 +107,7 @@ class SoundCard extends StatelessWidget {
                           width: 48,
                           height: 48,
                           decoration: BoxDecoration(
-                            color: sound.color.withOpacity(0.2),
+                            color: sound.color.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -173,7 +173,7 @@ class SoundCard extends StatelessWidget {
                             Icon(
                               Icons.volume_down,
                               size: 14,
-                              color: sound.color.withOpacity(0.5),
+                              color: sound.color.withValues(alpha: 0.5),
                             ),
                             Expanded(
                               child: SliderTheme(
@@ -182,7 +182,7 @@ class SoundCard extends StatelessWidget {
                                   thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 8),
                                   overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
                                   activeTrackColor: sound.color,
-                                  inactiveTrackColor: sound.color.withOpacity(0.2),
+                                  inactiveTrackColor: sound.color.withValues(alpha: 0.2),
                                   thumbColor: sound.color,
                                 ),
                                 child: Slider(
@@ -199,7 +199,7 @@ class SoundCard extends StatelessWidget {
                             Icon(
                               Icons.volume_up,
                               size: 14,
-                              color: sound.color.withOpacity(0.5),
+                              color: sound.color.withValues(alpha: 0.5),
                             ),
                           ],
                         ),
@@ -231,7 +231,7 @@ class SoundCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: sound.color.withOpacity(0.5),
+                          color: sound.color.withValues(alpha: 0.5),
                           blurRadius: 4,
                           spreadRadius: 1,
                         ),
@@ -249,19 +249,19 @@ class SoundCard extends StatelessWidget {
   BoxDecoration _buildCardDecoration(bool isActive) {
     return BoxDecoration(
       color: isActive 
-          ? sound.color.withOpacity(0.1)
+          ? sound.color.withValues(alpha: 0.1)
           : Colors.grey[50],
       borderRadius: BorderRadius.circular(16),
       border: Border.all(
         color: isActive 
-            ? sound.color.withOpacity(0.3)
+            ? sound.color.withValues(alpha: 0.3)
             : Colors.grey[200]!,
         width: isActive ? 2 : 1, 
       ),
       boxShadow: isActive
           ? [
               BoxShadow(
-                color: sound.color.withOpacity(0.2),
+                color: sound.color.withValues(alpha: 0.2),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               )
@@ -309,9 +309,9 @@ class VolumeSlider extends StatelessWidget {
         thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
         overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
         activeTrackColor: color,
-        inactiveTrackColor: color.withOpacity(0.2),
+        inactiveTrackColor: color.withValues(alpha: 0.2),
         thumbColor: color,
-        overlayColor: color.withOpacity(0.1),
+        overlayColor: color.withValues(alpha: 0.1),
       ),
       child: Slider(
         value: value,
@@ -362,7 +362,7 @@ class VolumeControlSheet extends StatelessWidget {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                  color: sound.color.withOpacity(0.1),
+                  color: sound.color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
@@ -477,7 +477,7 @@ class NowPlayingBar extends StatelessWidget {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, -5),
             ),
@@ -514,7 +514,7 @@ class NowPlayingBar extends StatelessWidget {
                           min: 0,
                           max: 1,
                           activeColor: AppColors.primary,
-                          inactiveColor: AppColors.primary.withOpacity(0.2),
+                          inactiveColor: AppColors.primary.withValues(alpha: 0.2),
                         )),
                       ),
                       Icon(Icons.volume_up, size: 16, color: Colors.grey[500]),
@@ -547,10 +547,10 @@ class NowPlayingBar extends StatelessWidget {
       width: 100,
       margin: const EdgeInsets.only(right: 8),
       decoration: BoxDecoration(
-        color: sound.color.withOpacity(0.05),
+        color: sound.color.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: sound.color.withOpacity(0.2),
+          color: sound.color.withValues(alpha: 0.2),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -561,7 +561,7 @@ class NowPlayingBar extends StatelessWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: sound.color.withOpacity(0.1),
+              color: sound.color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Center(
@@ -600,7 +600,7 @@ class NowPlayingBar extends StatelessWidget {
               width: 20,
               height: 20,
               decoration: BoxDecoration(
-                color: sound.color.withOpacity(0.1),
+                color: sound.color.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(

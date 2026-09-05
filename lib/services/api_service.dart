@@ -1,15 +1,12 @@
 // services/api_service.dart
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../models/chat_message.dart';
 import '../models/chat_session.dart';
 import '../models/app_settings.dart';
-import '../models/character_card.dart';
 import '../models/tool.dart'; // 新增导入
 import '../services/storage_service.dart';
-import '../utils/constants.dart';
 import 'package:flutter/foundation.dart';
 
 class ApiResponse {
@@ -30,7 +27,7 @@ class ApiResponse {
 }
 
 // 创建一个用于跟踪当前流处理状态的类
-class _StreamState {
+class StreamState {
   bool thinkingTagAdded = false;
   bool closingTagAdded = false;
   bool hasReasoningContent = false;
@@ -164,7 +161,7 @@ abstract class ApiProvider {
     ApiConfig config, {
     List<Tool>? tools, // 新增可选参数
   });
-  ApiResponse parseStreamResponse(Map<String, dynamic> data, _StreamState state);
+  ApiResponse parseStreamResponse(Map<String, dynamic> data, StreamState state);
 }
 
 class DefaltProvider implements ApiProvider {
@@ -208,7 +205,7 @@ class DefaltProvider implements ApiProvider {
   }
 
 @override
-ApiResponse parseStreamResponse(Map<String, dynamic> data, _StreamState state) {
+ApiResponse parseStreamResponse(Map<String, dynamic> data, StreamState state) {
   final choices = data["choices"] as List?;
   if (choices == null || choices.isEmpty) {
     return ApiResponse();
@@ -242,7 +239,7 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, _StreamState state) {
         arguments: arguments,
       );
       
-      debugPrint('工具调用累积 [index $index]: ${name ?? '续传'} arguments片段=${arguments ?? ''}');
+      // debugPrint('工具调用累积 [index $index]: ${name ?? '续传'} arguments片段=${arguments ?? ''}');
     }
   }
   
@@ -283,9 +280,9 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, _StreamState state) {
     // 构建工具调用（如果是工具调用结束）
     if (finishReason == 'tool_calls' || state.hasAnyToolCall) {
       finalToolCalls = state.buildFinalToolCalls();
-      if (finalToolCalls?.isNotEmpty ?? false) {
-        debugPrint('流结束，构建了 ${finalToolCalls!.length} 个工具调用');
-        for (var tc in finalToolCalls!) {
+      if (finalToolCalls.isNotEmpty) {
+        debugPrint('流结束，构建了 ${finalToolCalls.length} 个工具调用');
+        for (var tc in finalToolCalls) {
           debugPrint('  - [${tc.index}] ${tc.name}: ${tc.arguments}');
         }
       }
@@ -312,6 +309,18 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, _StreamState state) {
     // 获取当前UTC时间，用于统一判断所有URL的过期状态
     final nowUtc = DateTime.now().toUtc();
 
+    // 工具调用配对校验：只保留「有对应 tool 结果」的 assistant(tool_calls)
+    // 与「有对应 assistant(tool_calls)」的 tool 结果消息。否则上下文截断
+    // （maxContextLength）或历史遗留的孤立消息会触发 API 400
+    // （"tool must be a response to a preceding message with tool_calls"）。
+    final pairedToolCallIds = <String>{};
+    for (final msg in messages) {
+      if (!msg.isToolCall || msg.toolCallId == null) continue;
+      final hasResult = messages
+          .any((m) => m.isToolResponse && m.toolCallId == msg.toolCallId);
+      if (hasResult) pairedToolCallIds.add(msg.toolCallId!);
+    }
+
     final List<Map<String, dynamic>> formatted = [];
 
     for (var msg in messages) {
@@ -319,6 +328,11 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, _StreamState state) {
 
       // 新增：处理工具调用消息
       if (msg.isToolCall) {
+        // 无对应 tool 结果：跳过孤立的 tool_calls（避免 API 报错）
+        if (msg.toolCallId == null ||
+            !pairedToolCallIds.contains(msg.toolCallId)) {
+          continue;
+        }
         final toolCall = {
           "id": msg.toolCallId,
           "type": "function",
@@ -336,6 +350,11 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, _StreamState state) {
       
       // 新增：处理工具响应消息
       if (msg.isToolResponse) {
+        // 无对应 assistant(tool_calls)：跳过孤立的 tool 结果（避免 API 报错）
+        if (msg.toolCallId == null ||
+            !pairedToolCallIds.contains(msg.toolCallId)) {
+          continue;
+        }
         formatted.add({
           "role": "tool",
           "tool_call_id": msg.toolCallId,
@@ -446,6 +465,8 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, _StreamState state) {
         formatted.removeLast();
       }
     }
+    // 调试：打印发送给 API 的消息角色序列（排查工具调用配对问题）
+    debugPrint('API 上下文角色序列: ${formatted.map((e) => e['role']).toList()}');
     return formatted;
   }
 
@@ -463,12 +484,12 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, _StreamState state) {
 
       // 解析日期格式：20250702T064602Z
       final dateTime = DateTime.parse(
-        tosDate.substring(0, 4) + '-' +  // 年
-        tosDate.substring(4, 6) + '-' +  // 月
-        tosDate.substring(6, 8) + 'T' + // 日
-        tosDate.substring(9, 11) + ':' +// 时
-        tosDate.substring(11, 13) + ':' +// 分
-        tosDate.substring(13, 15) + 'Z'  // 秒
+        '${tosDate.substring(0, 4)}-' // 年
+        '${tosDate.substring(4, 6)}-' // 月
+        '${tosDate.substring(6, 8)}T' // 日
+        '${tosDate.substring(9, 11)}:' // 时
+        '${tosDate.substring(11, 13)}:' // 分
+        '${tosDate.substring(13, 15)}Z' // 秒
       );
 
       // 计算过期时间点
@@ -573,7 +594,7 @@ static Stream<ApiResponse> _handleStreamResponse(
     http.StreamedResponse response,
     ApiProvider provider,
   ) {
-    final streamState = _StreamState();
+    final streamState = StreamState();
     
     return response.stream
         .transform(utf8.decoder)

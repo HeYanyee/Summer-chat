@@ -11,6 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'sound_controller.dart';
 import '../../widgets/sound_widgets.dart';
+import 'live2d_page.dart';
+import 'companion_controller.dart';
+import 'companion_chat_bar.dart';
 
 class WhiteNoiseMixer extends StatelessWidget {
   const WhiteNoiseMixer({super.key});
@@ -20,7 +23,7 @@ class WhiteNoiseMixer extends StatelessWidget {
     // 控制器已在 HomePage 中初始化
     
     return Container(
-      color: Colors.white.withOpacity(0.95),
+      color: Colors.white.withValues(alpha: 0.95),
       child: SafeArea(
         child: Obx(() {
           final controller = Get.find<SoundMixerController>();
@@ -126,7 +129,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   String? _wallpaperPath;
   bool _isVideoWallpaper = false;
   VideoPlayerController? _wallpaperVideoController;
-  bool _isWallpaperVideoInitializing = false;
+
+  // 陪伴页对话气泡区是否展开（展开时隐藏右下角悬浮按钮）
+  bool _bubblesExpanded = true;
 
   @override
   void initState() {
@@ -155,6 +160,39 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     // 预先初始化控制器，但不显示面板
     _initControllers();
     _loadWallpaper();
+    _loadBubblesExpanded();
+  }
+
+  /// 读取陪伴页气泡区展开状态（持久化）
+  Future<void> _loadBubblesExpanded() async {
+    try {
+      final storage = ToolStorageService();
+      await storage.initialize();
+      final expanded = await storage.loadCompanionBubblesExpanded();
+      if (mounted && expanded != _bubblesExpanded) {
+        setState(() => _bubblesExpanded = expanded);
+      }
+    } catch (e) {
+      debugPrint('读取陪伴气泡展开状态失败: $e');
+    }
+  }
+
+  /// 展开/收起状态变化：更新按钮显隐并持久化
+  void _onBubblesExpandedChanged(bool expanded) {
+    if (expanded == _bubblesExpanded) return;
+    setState(() => _bubblesExpanded = expanded);
+    _persistBubblesExpanded(expanded);
+  }
+
+  /// 持久化气泡区展开状态（失败不影响交互）
+  Future<void> _persistBubblesExpanded(bool expanded) async {
+    try {
+      final storage = ToolStorageService();
+      await storage.initialize();
+      await storage.saveCompanionBubblesExpanded(expanded);
+    } catch (e) {
+      debugPrint('保存陪伴气泡展开状态失败: $e');
+    }
   }
 
   Future<void> _loadWallpaper() async {
@@ -182,7 +220,6 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
 
       if (isVideo) {
         // 初始化视频控制器并静音循环播放
-        _isWallpaperVideoInitializing = true;
         _wallpaperVideoController = VideoPlayerController.file(File(saved));
         try {
           await _wallpaperVideoController!.initialize();
@@ -196,12 +233,6 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             _wallpaperPath = null;
             _isVideoWallpaper = false;
           });
-        } finally {
-          if (mounted) {
-            setState(() {
-              _isWallpaperVideoInitializing = false;
-            });
-          }
         }
       }
     } catch (e) {
@@ -214,6 +245,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       // 使用permanent: true让控制器常驻内存
       Get.put(AudioPlayerService(), permanent: true);
       Get.put(SoundMixerController(), permanent: true);
+      // 陪伴聊天控制器（常驻，供底部聊天栏 / 陪伴设置页使用）
+      Get.put(CompanionController(), permanent: true).initialize();
       _isControllerInitialized = true;
     }
   }
@@ -224,6 +257,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     _animationController.dispose();
     // 只在页面完全销毁时清理控制器
     if (_isControllerInitialized) {
+      Get.delete<CompanionController>();
       Get.delete<SoundMixerController>();
       Get.delete<AudioPlayerService>();
     }
@@ -243,7 +277,11 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
+    // 外层 MainScreen 已禁用 resizeToAvoidBottomInset，这里同样禁用，
+    // 保证背景/壁纸与 Live2D 位置固定、不随输入法上滑；
+    // 底部聊天栏按 viewInsets 自行上移到键盘上方
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           // 背景：优先使用已选择的壁纸（图片或视频），否则使用默认背景
@@ -295,7 +333,28 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             }),
           ),
           
+          // Live2D 悬浮层（透明背景，悬浮于 HomePage 之上；
+          // 展开对话时隐藏右下角按钮，避免与气泡区重叠）
+          Live2DOverlay(
+            buttonsHidden: _bubblesExpanded,
+          ),
+
+          // 底部陪伴聊天栏（位于 Live2D 之上、音乐面板之下；
+          // 面板打开时会被覆盖，关闭时保持可交互；
+          // 背景不随键盘收缩，故用 viewInsets 让聊天栏上移到键盘上方）
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            child: CompanionChatBar(
+              bubblesExpanded: _bubblesExpanded,
+              onBubblesExpandedChanged: _onBubblesExpandedChanged,
+            ),
+          ),
+
           // 音乐控制面板（半透明）- 只有在打开时才显示内容
+          // 放在 Live2D 悬浮层之后（最上层），保证面板打开时可正常交互；
+          // 关闭时颜色置为透明，避免挡住 Live2D 手势层
           AnimatedBuilder(
             animation: _animationController,
             builder: (context, child) {
@@ -306,7 +365,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   child: Container(
                     width: double.infinity,
                     height: double.infinity,
-                    color: Colors.white.withAlpha(48),
+                    color: _isMusicPanelOpen && _isControllerInitialized
+                        ? Colors.white.withAlpha(48)
+                        : Colors.transparent,
                     // 只有在面板打开且控制器初始化后才显示内容
                     child: _isMusicPanelOpen && _isControllerInitialized 
                         ? const WhiteNoiseMixer() 
@@ -316,45 +377,53 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
               );
             },
           ),
-          
+
           // 右下角的音乐按钮 - 根据播放状态改变图标
-          Positioned(
-            right: MediaQuery.of(context).size.width * 0.04,
-            // right: 20,
-            // bottom: 72,
-            bottom: MediaQuery.of(context).size.height * 0.15,
-            child: Obx(() {
-              try {
-                // 尝试获取控制器
-                final controller = Get.find<SoundMixerController>();
-                
-                return FloatingActionButton(
-                  onPressed: _toggleMusicPanel,
-                  backgroundColor: Colors.white.withOpacity(0.9),
-                  child: Icon(
-                    controller.isAnySoundPlaying 
-                        ? Icons.music_note
-                        : Icons.music_off,
-                    color: controller.isAnySoundPlaying 
-                        ? AppColors.primary 
-                        : Colors.grey,
-                    size: 30,
-                  ),
-                );
-              } catch (e) {
-                // 如果控制器还未初始化，显示默认图标
-                return FloatingActionButton(
-                  onPressed: _toggleMusicPanel,
-                  backgroundColor: Colors.white.withOpacity(0.9),
-                  child: const Icon(
-                    Icons.music_off,
-                    color: Colors.grey,
-                    size: 30,
-                  ),
-                );
-              }
-            }),
-          ),
+          // 放在 Live2D 悬浮层之后（最上层），保证模型手势层开启时依然可点击；
+          // 固定右下角（底部偏移与 Live2D 显隐按钮一致，不随聊天栏高度漂移）；
+          // 展开对话时隐藏（避免与气泡区重叠）。外观与 Live2D 显隐按钮一致。
+          if (!_bubblesExpanded)
+            Positioned(
+              right: 12,
+              bottom: AppDimens.companionButtonsInset +
+                  MediaQuery.of(context).padding.bottom,
+              child: Obx(() {
+                try {
+                  // 尝试获取控制器
+                  final controller = Get.find<SoundMixerController>();
+
+                  return Material(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    shape: const CircleBorder(),
+                    elevation: 3,
+                    child: IconButton(
+                      tooltip: controller.isAnySoundPlaying ? '停止白噪音' : '白噪音',
+                      icon: Icon(
+                        controller.isAnySoundPlaying
+                            ? Icons.music_note
+                            : Icons.music_off,
+                        color: controller.isAnySoundPlaying
+                            ? AppColors.primary
+                            : Colors.grey,
+                      ),
+                      onPressed: _toggleMusicPanel,
+                    ),
+                  );
+                } catch (e) {
+                  // 如果控制器还未初始化，显示默认图标
+                  return Material(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    shape: const CircleBorder(),
+                    elevation: 3,
+                    child: IconButton(
+                      tooltip: '白噪音',
+                      icon: const Icon(Icons.music_off, color: Colors.grey),
+                      onPressed: _toggleMusicPanel,
+                    ),
+                  );
+                }
+              }),
+            ),
         ],
       ),
     );

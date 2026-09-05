@@ -1,10 +1,9 @@
-import 'package:isar/isar.dart';
-import 'chat_session.dart';
+import 'package:isar_plus/isar_plus.dart';
 part 'character_card.g.dart'; 
 
 @collection
 class CharacterCard{
-  Id id = Isar.autoIncrement; 
+  int id; 
 
   @Index()
   late String name; // 角色名称
@@ -27,9 +26,9 @@ class CharacterCard{
   bool? hideReasoningBubbles;
   bool? autoReadReply;
 
-  final session = IsarLink<ChatSession>();
+  int session = 0;
 
-  CharacterCard();
+  CharacterCard(this.id);
 
   // 修改长期记忆并保存历史（最多保留5个历史版本）
   void updateLongHistory(String newValue) {
@@ -111,7 +110,7 @@ class CharacterCard{
   }
 
   factory CharacterCard.fromJson(Map<String, dynamic> json) {
-    return CharacterCard()
+    return CharacterCard(0)// 临时对象id设为0，实际使用时应赋值
       ..name = json['name'] as String? ?? '未命名角色'
       ..description = json['description'] as String? ?? ''
       ..longMemory = json['longMemory'] as String? ?? ''
@@ -133,6 +132,7 @@ class CharacterCard{
       ..autoReadReply=json['autoReadReply']??false;
   }
 
+
   CharacterCard copyWith({
     String? name,
     String? description,
@@ -148,12 +148,12 @@ class CharacterCard{
     bool? hideReasoningBubbles,
     bool? autoReadReply,
   }) {
-    return CharacterCard()
+    return CharacterCard(0)// 临时对象id设为0，实际使用时应赋值
       ..name = name ?? this.name
       ..description = description ?? this.description
-      ..longMemory = longHistory ?? this.longMemory
-      ..shortMemory = shortHistory ?? this.shortMemory
-      ..avatar = avatar ?? this.avatar
+      ..longMemory = longHistory ?? longMemory
+      ..shortMemory = shortHistory ?? shortMemory
+      ..avatar = avatar ?? avatar
       ..shortDescription = shortDescription ?? this.shortDescription
       ..longMemoryHistory = longMemoryHistory ?? this.longMemoryHistory
       ..shortMemoryHistory = shortMemoryHistory ?? this.shortMemoryHistory

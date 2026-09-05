@@ -70,6 +70,11 @@ class AppDimens {
   
   // 底部导航栏高度
   static const double bottomNavBarHeight = 64;
+
+  /// 陪伴页右下角悬浮按钮（音乐 / Live2D 显隐）的底部固定偏移：
+  /// 覆盖聊天栏收起高度（标题条+输入行约 108）+ 16 余量，
+  /// 使按钮固定在聊天栏上方、不随聊天栏高度漂移。
+  static const double companionButtonsInset = 124;
 }
 
 /// 应用路由名称
@@ -151,14 +156,30 @@ class ApiConstants {
   };
 
   // 文字转语音
+  // TTS 的 ApiConfig.modelName 直接存 API 模型名，provider 即 modelName。
+  // MiniMax 模型统一走 T2A v2 接口；豆包走火山引擎单向流式语音合成接口。
   static const Map<String, String> ttsUrls = {
-    'speech-02-turbo':'https://api.minimaxi.com/v1/t2a_v2',
-    'speech-2.5-turbo-preview':'https://api.minimaxi.com/v1/t2a_v2'
+    // MiniMax
+    'speech-2.8-hd': 'https://api.minimaxi.com/v1/t2a_v2',
+    'speech-2.8-turbo': 'https://api.minimaxi.com/v1/t2a_v2',
+    'speech-2.6-hd': 'https://api.minimaxi.com/v1/t2a_v2',
+    'speech-2.6-turbo': 'https://api.minimaxi.com/v1/t2a_v2',
+    'speech-02-hd': 'https://api.minimaxi.com/v1/t2a_v2',
+    'speech-02-turbo': 'https://api.minimaxi.com/v1/t2a_v2',
+    // 豆包（火山引擎单向流式语音合成 HTTP 接口）
+    'seed-tts-2.0': 'https://openspeech.bytedance.com/api/v3/tts/unidirectional',
   };
 
+  // 兼容旧数据：显示名 → API 模型名（新配置直接存 API 模型名）
   static const Map<String, String> ttsModels = {
-    'MiniMax speech_02':'speech-02-turbo',
-    'MiniMax speech_2.5':'speech-2.5-turbo-preview'
+    'MiniMax speech_2.8 HD': 'speech-2.8-hd',
+    'MiniMax speech_2.8 Turbo': 'speech-2.8-turbo',
+    'MiniMax speech_2.6 HD': 'speech-2.6-hd',
+    'MiniMax speech_2.6 Turbo': 'speech-2.6-turbo',
+    'MiniMax speech_02 HD': 'speech-02-hd',
+    'MiniMax speech_02': 'speech-02-turbo',
+    'MiniMax speech_2.5': 'speech-2.5-turbo-preview',
+    '豆包 seed-tts-2.0': 'seed-tts-2.0',
   };
 
   static const double minTokens = 2000; // 最小token数

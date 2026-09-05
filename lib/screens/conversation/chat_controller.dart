@@ -71,8 +71,8 @@ class ChatController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final userMsg = ChatMessage()
-        ..id = DateTime.now().millisecondsSinceEpoch.toString()
+      final userMsg = ChatMessage(0)
+        ..id = DateTime.now().millisecondsSinceEpoch
         ..sessionId = sessionId
         ..content = text
         ..role = 'user'
@@ -104,8 +104,8 @@ class ChatController extends ChangeNotifier {
       // 将结构化内容转换为JSON字符串存储
       final String contentJson = jsonEncode(contentList);
 
-      final userMsg = ChatMessage()
-        ..id = DateTime.now().millisecondsSinceEpoch.toString()
+      final userMsg = ChatMessage(0)
+        ..id = DateTime.now().millisecondsSinceEpoch
         ..sessionId = sessionId
         ..content = contentJson  // 存储为JSON字符串
         ..role = 'user'
@@ -142,8 +142,8 @@ class ChatController extends ChangeNotifier {
         if (response.content != null) {
           aiContent += response.content!;
           if (aiMessage == null) {
-            aiMessage = ChatMessage()
-              ..id = '${DateTime.now().millisecondsSinceEpoch}'
+            aiMessage = ChatMessage(0)
+              ..id = DateTime.now().millisecondsSinceEpoch
               ..sessionId = sessionId
               ..role = 'assistant'
               ..content = aiContent
@@ -180,9 +180,9 @@ class ChatController extends ChangeNotifier {
           }
         }
         if (prevAssistant == null) continue;
-        if (prevAssistant.versionGroup == null || prevAssistant.isChosen) filtered.add(msg);
+        if (_shouldIncludeInContext(prevAssistant)) filtered.add(msg);
       } else {
-        if (msg.versionGroup == null || msg.isChosen) filtered.add(msg);
+        if (_shouldIncludeInContext(msg)) filtered.add(msg);
       }
     }
 
@@ -200,6 +200,16 @@ class ChatController extends ChangeNotifier {
         : 0;
 
     return merged.sublist(startIndex);
+  }
+
+  /// 判断消息是否应包含在上下文中
+  /// 排除正在生成中的空占位消息（如重新生成时的占位符，此时内容尚未生成，
+  /// 不应把"要重新生成的这条消息"本身传给模型）
+  bool _shouldIncludeInContext(ChatMessage msg) {
+    if (msg.role == 'assistant' && msg.content.isEmpty && msg.toolCallId == null) {
+      return false;
+    }
+    return msg.versionGroup == null || msg.isChosen;
   }
 
   Future<void> regenerateLastMessage() async {
@@ -223,8 +233,8 @@ class ChatController extends ChangeNotifier {
     await IsarStorageService.updateMessage(lastAi);
 
     // 新建占位消息用于显示流
-    final newMsg = ChatMessage()
-      ..id = DateTime.now().millisecondsSinceEpoch.toString()
+    final newMsg = ChatMessage(0)
+      ..id = DateTime.now().millisecondsSinceEpoch
       ..sessionId = sessionId
       ..role = 'assistant'
       ..content = ''
@@ -327,8 +337,8 @@ class ChatController extends ChangeNotifier {
   }
 
   void _handleError(dynamic error) {
-    final errorMsg = ChatMessage()
-        ..id = (DateTime.now().millisecondsSinceEpoch + 4).toString()
+    final errorMsg = ChatMessage(0)
+        ..id = (DateTime.now().millisecondsSinceEpoch + 4)
         ..sessionId = sessionId
         ..role = 'notice'
         ..content = "系统错误：${error.toString()}"

@@ -4,7 +4,6 @@ import '../screens/conversation/list_page.dart';
 import '../screens/home/home_page.dart';
 import '../screens/tools/tools_page.dart';
 import '../utils/constants.dart';
-import '../utils/styles.dart';
 
 
 class MainScreen extends StatefulWidget {
@@ -25,17 +24,12 @@ class _MainScreenState extends State<MainScreen> {
     ToolsPage(),
   ];
 
-  // AppBar 标题列表，对应每个页面
-  final List<String> _appBarTitles = [
-    AppStrings.characterTitle,
-    AppStrings.conversationsTitle,
-    AppStrings.homeTitle,
-    AppStrings.toolsTitle,
-  ];
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // 禁用键盘导致的 body 收缩：保证 IndexedStack 内各页（尤其陪伴页背景）
+      // 不随输入法上滑；需要跟随键盘的输入框自行用 viewInsets 上移
+      resizeToAvoidBottomInset: false,
       extendBodyBehindAppBar: true, // 让 body 延伸到 AppBar 背后
       extendBody: true, // 让 body 延伸到底部导航栏背后
       backgroundColor: Theme.of(context).colorScheme.surface, // 整体背景色

@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_plus/isar_plus.dart';
 import 'package:summer/services/storage_service.dart';
 
 part 'note_tool.g.dart'; // 需要运行 build_runner 生成
@@ -7,7 +7,7 @@ part 'note_tool.g.dart'; // 需要运行 build_runner 生成
 /// 笔记模型
 @collection
 class Note {
-  Id id = Isar.autoIncrement; // 自增ID
+  int id;
   
   @Index(unique: true) // 笔记名称唯一索引
   late String name;
@@ -18,6 +18,7 @@ class Note {
   DateTime? updatedAt;
 
   Note({
+    this.id = 0,
     required this.name,
     this.content = '', // 初始为空字符串
     DateTime? createdAt,
@@ -115,7 +116,7 @@ class NoteService {
         if (content.isEmpty) {
           return '内容不能为空';
         }
-        note.content = content;
+        note.content += content;
         note.updatedAt = DateTime.now();
         await IsarStorageService.saveNote(note);
         return '笔记 "${note.name}" 已更新';

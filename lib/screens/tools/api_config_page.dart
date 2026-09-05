@@ -1,6 +1,5 @@
 // api_config_page.dart
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../../models/app_settings.dart';
 import '../../services/storage_service.dart';
 import '../../utils/constants.dart';
@@ -69,7 +68,7 @@ class _ApiConfigPageState extends State<ApiConfigPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<String>(
-                    value: selectedModel,
+                    initialValue: selectedModel,
                     decoration: InputDecoration(
                       labelText: '模型名称',
                       hintText: configType == 'tts' ? '选择TTS模型' : '选择聊天模型',
@@ -129,7 +128,7 @@ class _ApiConfigPageState extends State<ApiConfigPage> {
                     }
                   } else {
                     // 添加新配置
-                    final newConfig = ApiConfig()
+                    final newConfig = ApiConfig(modelName:selectedModel)
                       ..type = configType
                       ..modelName = selectedModel  // 直接使用模型名称
                       ..apiKey = apiKeyController.text
@@ -142,7 +141,7 @@ class _ApiConfigPageState extends State<ApiConfigPage> {
                     }
                   }
                   
-                  if (mounted) {
+                  if (context.mounted) {
                     Navigator.pop(context);
                     _loadApiConfigs();
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -199,27 +198,27 @@ class _ApiConfigPageState extends State<ApiConfigPage> {
   @override
   Widget build(BuildContext context) {
     final chatConfigs = _apiConfigs.where((c) => c.type != 'tts').toList();
-    final ttsConfigs = _apiConfigs.where((c) => c.type == 'tts').toList();
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: const Text('API配置管理'),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : CustomScrollView(
-              slivers: [
-                _buildSectionHeader('聊天API配置'),
-                _buildConfigList(chatConfigs, 'chat'),                
-                _buildSectionHeader('TTS API配置'),
-                _buildConfigList(ttsConfigs, 'tts'),
-                _buildSectionHeader('TOS AKSK配置'),
-                _buildTosConfig(_tosConfig),
-                _buildSectionHeader('Location配置'),
-                _buildLocationConfig(_locationConfig),
-              ],
-            ),
+      // SafeArea：避免底部内容与系统导航栏/手势条重叠
+      body: SafeArea(
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : CustomScrollView(
+                slivers: [
+                  _buildSectionHeader('聊天API配置'),
+                  _buildConfigList(chatConfigs, 'chat'),
+                  _buildSectionHeader('TOS AKSK配置'),
+                  _buildTosConfig(_tosConfig),
+                  _buildSectionHeader('Location配置'),
+                  _buildLocationConfig(_locationConfig),
+                ],
+              ),
+      ),
     );
   }
 
@@ -371,6 +370,7 @@ class _ApiConfigPageState extends State<ApiConfigPage> {
                             bucket: bucketController.text,
                           );
                           await IsarStorageService.saveTosConfig(newConfig);
+                          if (!context.mounted) return;
                           _loadTosConfig();
                           Navigator.pop(context);
                           setState(() {
@@ -447,7 +447,7 @@ class _ApiConfigPageState extends State<ApiConfigPage> {
                           await IsarStorageService.saveLocationConfig(newConfig);
                           _loadLocationConfig();
                           
-                          if (mounted) {
+                          if (context.mounted) {
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('地图API配置保存成功')),

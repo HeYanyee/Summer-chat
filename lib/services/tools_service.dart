@@ -1,5 +1,4 @@
 // tools_service.dart
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:summer/tools/tool_list.dart';
 
@@ -165,7 +164,7 @@ class ToolsService {
     required ToolResponse response,
   }) {
     return ChatMessage.createToolResponseMessage(
-      id: '${DateTime.now().millisecondsSinceEpoch}_${response.toolCallId}',
+      id: DateTime.now().millisecondsSinceEpoch,
       sessionId: int.parse(sessionId),
       toolCallId: response.toolCallId,
       content: response.content,
@@ -179,7 +178,7 @@ class ToolsService {
     required ToolCall toolCall,
   }) {
     return ChatMessage.createToolCallMessage(
-      id: '${DateTime.now().millisecondsSinceEpoch}_${toolCall.id}',
+      id: DateTime.now().millisecondsSinceEpoch,
       sessionId: int.parse(sessionId),
       toolCallId: toolCall.id,
       toolName: toolCall.name,
@@ -193,7 +192,7 @@ class ToolsService {
     required ToolExecutionDetail detail,
   }) {
     return ChatMessage.createHiddenToolMessage(
-      id: '${DateTime.now().millisecondsSinceEpoch}_hidden_${detail.toolCallId}',
+      id: DateTime.now().millisecondsSinceEpoch,
       sessionId: int.parse(sessionId),
       toolCallId: detail.toolCallId,
       result: detail.result,
@@ -213,7 +212,7 @@ class ToolsService {
     );
     
     final message = ChatMessage.createAssistantMessage(
-      id: toolSession.id,
+      id: DateTime.now().millisecondsSinceEpoch,
       sessionId: int.parse(sessionId),
       content: toolSession.finalContent ?? '',
       timestamp: toolSession.startTime,

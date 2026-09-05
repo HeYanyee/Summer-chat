@@ -148,6 +148,7 @@ class _WallpaperConfigPageState extends State<WallpaperConfigPage> {
       }
     } catch (e) {
       debugPrint('选择媒体失败: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('获取相册资源失败，请检查权限')),
       );

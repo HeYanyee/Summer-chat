@@ -3,1556 +3,709 @@
 part of 'chat_session.dart';
 
 // **************************************************************************
-// IsarCollectionGenerator
+// _IsarCollectionGenerator
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, invalid_use_of_protected_member, lines_longer_than_80_chars, constant_identifier_names, avoid_js_rounded_ints, no_leading_underscores_for_local_identifiers, require_trailing_commas, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_in_if_null_operators, library_private_types_in_public_api, prefer_const_constructors
+// ignore_for_file: type=lint
 
 extension GetChatSessionCollection on Isar {
-  IsarCollection<ChatSession> get chatSessions => this.collection();
+  IsarCollection<int, ChatSession> get chatSessions => this.collection();
 }
 
-const ChatSessionSchema = CollectionSchema(
-  name: r'ChatSession',
-  id: 1625796556473863540,
-  properties: {
-    r'apiSource': PropertySchema(
-      id: 0,
-      name: r'apiSource',
-      type: IsarType.string,
-    ),
-    r'catchingId': PropertySchema(
-      id: 1,
-      name: r'catchingId',
-      type: IsarType.long,
-    ),
-    r'character': PropertySchema(
-      id: 2,
-      name: r'character',
-      type: IsarType.string,
-    ),
-    r'enabledTools': PropertySchema(
-      id: 3,
-      name: r'enabledTools',
-      type: IsarType.bool,
-    ),
-    r'frequencyPenalty': PropertySchema(
-      id: 4,
-      name: r'frequencyPenalty',
-      type: IsarType.double,
-    ),
-    r'includeThinking': PropertySchema(
-      id: 5,
-      name: r'includeThinking',
-      type: IsarType.bool,
-    ),
-    r'isCharacterSession': PropertySchema(
-      id: 6,
-      name: r'isCharacterSession',
-      type: IsarType.bool,
-    ),
-    r'lastMsgContent': PropertySchema(
-      id: 7,
-      name: r'lastMsgContent',
-      type: IsarType.string,
-    ),
-    r'lastMsgTime': PropertySchema(
-      id: 8,
-      name: r'lastMsgTime',
-      type: IsarType.dateTime,
-    ),
-    r'maxContextLength': PropertySchema(
-      id: 9,
-      name: r'maxContextLength',
-      type: IsarType.long,
-    ),
-    r'maxTokens': PropertySchema(
-      id: 10,
-      name: r'maxTokens',
-      type: IsarType.long,
-    ),
-    r'presencePenalty': PropertySchema(
-      id: 11,
-      name: r'presencePenalty',
-      type: IsarType.double,
-    ),
-    r'streamResponse': PropertySchema(
-      id: 12,
-      name: r'streamResponse',
-      type: IsarType.bool,
-    ),
-    r'systemPrompt': PropertySchema(
-      id: 13,
-      name: r'systemPrompt',
-      type: IsarType.string,
-    ),
-    r'temperature': PropertySchema(
-      id: 14,
-      name: r'temperature',
-      type: IsarType.double,
-    ),
-    r'title': PropertySchema(
-      id: 15,
-      name: r'title',
-      type: IsarType.string,
-    ),
-    r'topP': PropertySchema(
-      id: 16,
-      name: r'topP',
-      type: IsarType.double,
-    )
-  },
-  estimateSize: _chatSessionEstimateSize,
-  serialize: _chatSessionSerialize,
-  deserialize: _chatSessionDeserialize,
-  deserializeProp: _chatSessionDeserializeProp,
-  idName: r'id',
-  indexes: {
-    r'character': IndexSchema(
-      id: 1564562395447198696,
-      name: r'character',
-      unique: false,
-      replace: false,
-      properties: [
-        IndexPropertySchema(
-          name: r'character',
-          type: IndexType.hash,
-          caseSensitive: true,
-        )
-      ],
-    )
-  },
-  links: {
-    r'messages': LinkSchema(
-      id: 3071147317301372143,
-      name: r'messages',
-      target: r'ChatMessage',
-      single: false,
-    )
-  },
-  embeddedSchemas: {},
-  getId: _chatSessionGetId,
-  getLinks: _chatSessionGetLinks,
-  attach: _chatSessionAttach,
-  version: '3.1.0+1',
+final ChatSessionSchema = IsarGeneratedSchema(
+  schema: IsarSchema(
+    name: 'ChatSession',
+    idName: 'id',
+    embedded: false,
+    properties: [
+      IsarPropertySchema(name: 'title', type: IsarType.string),
+      IsarPropertySchema(name: 'messages', type: IsarType.longList),
+      IsarPropertySchema(name: 'systemPrompt', type: IsarType.string),
+      IsarPropertySchema(name: 'enabledTools', type: IsarType.bool),
+      IsarPropertySchema(name: 'isCharacterSession', type: IsarType.bool),
+      IsarPropertySchema(name: 'character', type: IsarType.string),
+      IsarPropertySchema(name: 'lastMsgContent', type: IsarType.string),
+      IsarPropertySchema(name: 'lastMsgTime', type: IsarType.dateTime),
+      IsarPropertySchema(name: 'catchingId', type: IsarType.long),
+      IsarPropertySchema(name: 'apiSource', type: IsarType.string),
+      IsarPropertySchema(name: 'temperature', type: IsarType.double),
+      IsarPropertySchema(name: 'maxContextLength', type: IsarType.long),
+      IsarPropertySchema(name: 'topP', type: IsarType.double),
+      IsarPropertySchema(name: 'frequencyPenalty', type: IsarType.double),
+      IsarPropertySchema(name: 'presencePenalty', type: IsarType.double),
+      IsarPropertySchema(name: 'streamResponse', type: IsarType.bool),
+      IsarPropertySchema(name: 'maxTokens', type: IsarType.long),
+      IsarPropertySchema(name: 'includeThinking', type: IsarType.bool),
+    ],
+    indexes: [
+      IsarIndexSchema(
+        name: 'character',
+        properties: ["character"],
+        unique: false,
+        hash: false,
+      ),
+    ],
+  ),
+  converter: IsarObjectConverter<int, ChatSession>(
+    serialize: serializeChatSession,
+    deserialize: deserializeChatSession,
+    deserializeProperty: deserializeChatSessionProp,
+  ),
+  getEmbeddedSchemas: () => [],
 );
 
-int _chatSessionEstimateSize(
-  ChatSession object,
-  List<int> offsets,
-  Map<Type, List<int>> allOffsets,
-) {
-  var bytesCount = offsets.last;
-  bytesCount += 3 + object.apiSource.length * 3;
+@isarProtected
+int serializeChatSession(IsarWriter writer, ChatSession object) {
+  IsarCore.writeString(writer, 1, object.title);
+  {
+    final list = object.messages;
+    final listWriter = IsarCore.beginList(writer, 2, list.length);
+    for (var i = 0; i < list.length; i++) {
+      IsarCore.writeLong(listWriter, i, list[i]);
+    }
+    IsarCore.endList(writer, listWriter);
+  }
+  IsarCore.writeString(writer, 3, object.systemPrompt);
+  IsarCore.writeBool(writer, 4, value: object.enabledTools);
+  IsarCore.writeBool(writer, 5, value: object.isCharacterSession);
   {
     final value = object.character;
-    if (value != null) {
-      bytesCount += 3 + value.length * 3;
+    if (value == null) {
+      IsarCore.writeNull(writer, 6);
+    } else {
+      IsarCore.writeString(writer, 6, value);
     }
   }
   {
     final value = object.lastMsgContent;
-    if (value != null) {
-      bytesCount += 3 + value.length * 3;
+    if (value == null) {
+      IsarCore.writeNull(writer, 7);
+    } else {
+      IsarCore.writeString(writer, 7, value);
     }
   }
-  bytesCount += 3 + object.systemPrompt.length * 3;
-  bytesCount += 3 + object.title.length * 3;
-  return bytesCount;
-}
-
-void _chatSessionSerialize(
-  ChatSession object,
-  IsarWriter writer,
-  List<int> offsets,
-  Map<Type, List<int>> allOffsets,
-) {
-  writer.writeString(offsets[0], object.apiSource);
-  writer.writeLong(offsets[1], object.catchingId);
-  writer.writeString(offsets[2], object.character);
-  writer.writeBool(offsets[3], object.enabledTools);
-  writer.writeDouble(offsets[4], object.frequencyPenalty);
-  writer.writeBool(offsets[5], object.includeThinking);
-  writer.writeBool(offsets[6], object.isCharacterSession);
-  writer.writeString(offsets[7], object.lastMsgContent);
-  writer.writeDateTime(offsets[8], object.lastMsgTime);
-  writer.writeLong(offsets[9], object.maxContextLength);
-  writer.writeLong(offsets[10], object.maxTokens);
-  writer.writeDouble(offsets[11], object.presencePenalty);
-  writer.writeBool(offsets[12], object.streamResponse);
-  writer.writeString(offsets[13], object.systemPrompt);
-  writer.writeDouble(offsets[14], object.temperature);
-  writer.writeString(offsets[15], object.title);
-  writer.writeDouble(offsets[16], object.topP);
-}
-
-ChatSession _chatSessionDeserialize(
-  Id id,
-  IsarReader reader,
-  List<int> offsets,
-  Map<Type, List<int>> allOffsets,
-) {
-  final object = ChatSession(
-    apiSource: reader.readStringOrNull(offsets[0]) ?? "暂未设置",
-    character: reader.readStringOrNull(offsets[2]),
-    enabledTools: reader.readBoolOrNull(offsets[3]) ?? false,
-    frequencyPenalty: reader.readDoubleOrNull(offsets[4]) ?? 0.0,
-    includeThinking: reader.readBoolOrNull(offsets[5]) ?? false,
-    isCharacterSession: reader.readBoolOrNull(offsets[6]) ?? false,
-    lastMsgContent: reader.readStringOrNull(offsets[7]),
-    lastMsgTime: reader.readDateTimeOrNull(offsets[8]),
-    maxContextLength: reader.readLongOrNull(offsets[9]) ?? 20,
-    maxTokens: reader.readLongOrNull(offsets[10]) ?? 2000,
-    presencePenalty: reader.readDoubleOrNull(offsets[11]) ?? 0.0,
-    streamResponse: reader.readBoolOrNull(offsets[12]) ?? true,
-    systemPrompt:
-        reader.readStringOrNull(offsets[13]) ?? "You are a helpful assistant.",
-    temperature: reader.readDoubleOrNull(offsets[14]) ?? 0.7,
-    title: reader.readStringOrNull(offsets[15]) ?? "新对话",
-    topP: reader.readDoubleOrNull(offsets[16]) ?? 0.9,
+  IsarCore.writeLong(
+    writer,
+    8,
+    object.lastMsgTime?.toUtc().microsecondsSinceEpoch ?? -9223372036854775808,
   );
-  object.catchingId = reader.readLongOrNull(offsets[1]);
-  object.id = id;
-  return object;
-}
-
-P _chatSessionDeserializeProp<P>(
-  IsarReader reader,
-  int propertyId,
-  int offset,
-  Map<Type, List<int>> allOffsets,
-) {
-  switch (propertyId) {
-    case 0:
-      return (reader.readStringOrNull(offset) ?? "暂未设置") as P;
-    case 1:
-      return (reader.readLongOrNull(offset)) as P;
-    case 2:
-      return (reader.readStringOrNull(offset)) as P;
-    case 3:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 4:
-      return (reader.readDoubleOrNull(offset) ?? 0.0) as P;
-    case 5:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 6:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 7:
-      return (reader.readStringOrNull(offset)) as P;
-    case 8:
-      return (reader.readDateTimeOrNull(offset)) as P;
-    case 9:
-      return (reader.readLongOrNull(offset) ?? 20) as P;
-    case 10:
-      return (reader.readLongOrNull(offset) ?? 2000) as P;
-    case 11:
-      return (reader.readDoubleOrNull(offset) ?? 0.0) as P;
-    case 12:
-      return (reader.readBoolOrNull(offset) ?? true) as P;
-    case 13:
-      return (reader.readStringOrNull(offset) ?? "You are a helpful assistant.")
-          as P;
-    case 14:
-      return (reader.readDoubleOrNull(offset) ?? 0.7) as P;
-    case 15:
-      return (reader.readStringOrNull(offset) ?? "新对话") as P;
-    case 16:
-      return (reader.readDoubleOrNull(offset) ?? 0.9) as P;
-    default:
-      throw IsarError('Unknown property with id $propertyId');
-  }
-}
-
-Id _chatSessionGetId(ChatSession object) {
+  IsarCore.writeLong(writer, 9, object.catchingId ?? -9223372036854775808);
+  IsarCore.writeString(writer, 10, object.apiSource);
+  IsarCore.writeDouble(writer, 11, object.temperature);
+  IsarCore.writeLong(writer, 12, object.maxContextLength);
+  IsarCore.writeDouble(writer, 13, object.topP);
+  IsarCore.writeDouble(writer, 14, object.frequencyPenalty);
+  IsarCore.writeDouble(writer, 15, object.presencePenalty);
+  IsarCore.writeBool(writer, 16, value: object.streamResponse);
+  IsarCore.writeLong(writer, 17, object.maxTokens);
+  IsarCore.writeBool(writer, 18, value: object.includeThinking);
   return object.id;
 }
 
-List<IsarLinkBase<dynamic>> _chatSessionGetLinks(ChatSession object) {
-  return [object.messages];
-}
-
-void _chatSessionAttach(
-    IsarCollection<dynamic> col, Id id, ChatSession object) {
-  object.id = id;
-  object.messages
-      .attach(col, col.isar.collection<ChatMessage>(), r'messages', id);
-}
-
-extension ChatSessionQueryWhereSort
-    on QueryBuilder<ChatSession, ChatSession, QWhere> {
-  QueryBuilder<ChatSession, ChatSession, QAfterWhere> anyId() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(const IdWhereClause.any());
-    });
+@isarProtected
+ChatSession deserializeChatSession(IsarReader reader) {
+  final int _id;
+  _id = IsarCore.readId(reader);
+  final String _title;
+  _title = IsarCore.readString(reader, 1) ?? "新对话";
+  final String _systemPrompt;
+  _systemPrompt =
+      IsarCore.readString(reader, 3) ?? "You are a helpful assistant.";
+  final bool _enabledTools;
+  _enabledTools = IsarCore.readBool(reader, 4);
+  final bool _isCharacterSession;
+  _isCharacterSession = IsarCore.readBool(reader, 5);
+  final String? _character;
+  _character = IsarCore.readString(reader, 6);
+  final String? _lastMsgContent;
+  _lastMsgContent = IsarCore.readString(reader, 7);
+  final DateTime? _lastMsgTime;
+  {
+    final value = IsarCore.readLong(reader, 8);
+    if (value == -9223372036854775808) {
+      _lastMsgTime = null;
+    } else {
+      _lastMsgTime = DateTime.fromMicrosecondsSinceEpoch(
+        value,
+        isUtc: true,
+      ).toLocal();
+    }
   }
+  final String _apiSource;
+  _apiSource = IsarCore.readString(reader, 10) ?? "暂未设置";
+  final double _temperature;
+  {
+    final value = IsarCore.readDouble(reader, 11);
+    if (value.isNaN) {
+      _temperature = 0.7;
+    } else {
+      _temperature = value;
+    }
+  }
+  final int _maxContextLength;
+  {
+    final value = IsarCore.readLong(reader, 12);
+    if (value == -9223372036854775808) {
+      _maxContextLength = 20;
+    } else {
+      _maxContextLength = value;
+    }
+  }
+  final double _topP;
+  {
+    final value = IsarCore.readDouble(reader, 13);
+    if (value.isNaN) {
+      _topP = 0.9;
+    } else {
+      _topP = value;
+    }
+  }
+  final double _frequencyPenalty;
+  {
+    final value = IsarCore.readDouble(reader, 14);
+    if (value.isNaN) {
+      _frequencyPenalty = 0.0;
+    } else {
+      _frequencyPenalty = value;
+    }
+  }
+  final double _presencePenalty;
+  {
+    final value = IsarCore.readDouble(reader, 15);
+    if (value.isNaN) {
+      _presencePenalty = 0.0;
+    } else {
+      _presencePenalty = value;
+    }
+  }
+  final bool _streamResponse;
+  {
+    if (IsarCore.readNull(reader, 16)) {
+      _streamResponse = true;
+    } else {
+      _streamResponse = IsarCore.readBool(reader, 16);
+    }
+  }
+  final int _maxTokens;
+  {
+    final value = IsarCore.readLong(reader, 17);
+    if (value == -9223372036854775808) {
+      _maxTokens = 2000;
+    } else {
+      _maxTokens = value;
+    }
+  }
+  final bool _includeThinking;
+  _includeThinking = IsarCore.readBool(reader, 18);
+  final object = ChatSession(
+    id: _id,
+    title: _title,
+    systemPrompt: _systemPrompt,
+    enabledTools: _enabledTools,
+    isCharacterSession: _isCharacterSession,
+    character: _character,
+    lastMsgContent: _lastMsgContent,
+    lastMsgTime: _lastMsgTime,
+    apiSource: _apiSource,
+    temperature: _temperature,
+    maxContextLength: _maxContextLength,
+    topP: _topP,
+    frequencyPenalty: _frequencyPenalty,
+    presencePenalty: _presencePenalty,
+    streamResponse: _streamResponse,
+    maxTokens: _maxTokens,
+    includeThinking: _includeThinking,
+  );
+  {
+    final value = IsarCore.readLong(reader, 9);
+    if (value == -9223372036854775808) {
+      object.catchingId = null;
+    } else {
+      object.catchingId = value;
+    }
+  }
+  return object;
 }
 
-extension ChatSessionQueryWhere
-    on QueryBuilder<ChatSession, ChatSession, QWhereClause> {
-  QueryBuilder<ChatSession, ChatSession, QAfterWhereClause> idEqualTo(Id id) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterWhereClause> idNotEqualTo(
-      Id id) {
-    return QueryBuilder.apply(this, (query) {
-      if (query.whereSort == Sort.asc) {
-        return query
-            .addWhereClause(
-              IdWhereClause.lessThan(upper: id, includeUpper: false),
-            )
-            .addWhereClause(
-              IdWhereClause.greaterThan(lower: id, includeLower: false),
+@isarProtected
+dynamic deserializeChatSessionProp(IsarReader reader, int property) {
+  switch (property) {
+    case 0:
+      return IsarCore.readId(reader);
+    case 1:
+      return IsarCore.readString(reader, 1) ?? "新对话";
+    case 2:
+      {
+        final length = IsarCore.readList(reader, 2, IsarCore.readerPtrPtr);
+        {
+          final reader = IsarCore.readerPtr;
+          if (reader.isNull) {
+            return const <int>[];
+          } else {
+            final list = List<int>.filled(
+              length,
+              -9223372036854775808,
+              growable: true,
             );
-      } else {
-        return query
-            .addWhereClause(
-              IdWhereClause.greaterThan(lower: id, includeLower: false),
-            )
-            .addWhereClause(
-              IdWhereClause.lessThan(upper: id, includeUpper: false),
-            );
+            for (var i = 0; i < length; i++) {
+              list[i] = IsarCore.readLong(reader, i);
+            }
+            IsarCore.freeReader(reader);
+            return list;
+          }
+        }
       }
-    });
+    case 3:
+      return IsarCore.readString(reader, 3) ?? "You are a helpful assistant.";
+    case 4:
+      return IsarCore.readBool(reader, 4);
+    case 5:
+      return IsarCore.readBool(reader, 5);
+    case 6:
+      return IsarCore.readString(reader, 6);
+    case 7:
+      return IsarCore.readString(reader, 7);
+    case 8:
+      {
+        final value = IsarCore.readLong(reader, 8);
+        if (value == -9223372036854775808) {
+          return null;
+        } else {
+          return DateTime.fromMicrosecondsSinceEpoch(
+            value,
+            isUtc: true,
+          ).toLocal();
+        }
+      }
+    case 9:
+      {
+        final value = IsarCore.readLong(reader, 9);
+        if (value == -9223372036854775808) {
+          return null;
+        } else {
+          return value;
+        }
+      }
+    case 10:
+      return IsarCore.readString(reader, 10) ?? "暂未设置";
+    case 11:
+      {
+        final value = IsarCore.readDouble(reader, 11);
+        if (value.isNaN) {
+          return 0.7;
+        } else {
+          return value;
+        }
+      }
+    case 12:
+      {
+        final value = IsarCore.readLong(reader, 12);
+        if (value == -9223372036854775808) {
+          return 20;
+        } else {
+          return value;
+        }
+      }
+    case 13:
+      {
+        final value = IsarCore.readDouble(reader, 13);
+        if (value.isNaN) {
+          return 0.9;
+        } else {
+          return value;
+        }
+      }
+    case 14:
+      {
+        final value = IsarCore.readDouble(reader, 14);
+        if (value.isNaN) {
+          return 0.0;
+        } else {
+          return value;
+        }
+      }
+    case 15:
+      {
+        final value = IsarCore.readDouble(reader, 15);
+        if (value.isNaN) {
+          return 0.0;
+        } else {
+          return value;
+        }
+      }
+    case 16:
+      {
+        if (IsarCore.readNull(reader, 16)) {
+          return true;
+        } else {
+          return IsarCore.readBool(reader, 16);
+        }
+      }
+    case 17:
+      {
+        final value = IsarCore.readLong(reader, 17);
+        if (value == -9223372036854775808) {
+          return 2000;
+        } else {
+          return value;
+        }
+      }
+    case 18:
+      return IsarCore.readBool(reader, 18);
+    default:
+      throw ArgumentError('Unknown property: $property');
   }
+}
 
-  QueryBuilder<ChatSession, ChatSession, QAfterWhereClause> idGreaterThan(Id id,
-      {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.greaterThan(lower: id, includeLower: include),
-      );
-    });
-  }
+sealed class _ChatSessionUpdate {
+  bool call({
+    required int id,
+    String? title,
+    String? systemPrompt,
+    bool? enabledTools,
+    bool? isCharacterSession,
+    String? character,
+    String? lastMsgContent,
+    DateTime? lastMsgTime,
+    int? catchingId,
+    String? apiSource,
+    double? temperature,
+    int? maxContextLength,
+    double? topP,
+    double? frequencyPenalty,
+    double? presencePenalty,
+    bool? streamResponse,
+    int? maxTokens,
+    bool? includeThinking,
+  });
+}
 
-  QueryBuilder<ChatSession, ChatSession, QAfterWhereClause> idLessThan(Id id,
-      {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.lessThan(upper: id, includeUpper: include),
-      );
-    });
-  }
+class _ChatSessionUpdateImpl implements _ChatSessionUpdate {
+  const _ChatSessionUpdateImpl(this.collection);
 
-  QueryBuilder<ChatSession, ChatSession, QAfterWhereClause> idBetween(
-    Id lowerId,
-    Id upperId, {
-    bool includeLower = true,
-    bool includeUpper = true,
+  final IsarCollection<int, ChatSession> collection;
+
+  @override
+  bool call({
+    required int id,
+    Object? title = ignore,
+    Object? systemPrompt = ignore,
+    Object? enabledTools = ignore,
+    Object? isCharacterSession = ignore,
+    Object? character = ignore,
+    Object? lastMsgContent = ignore,
+    Object? lastMsgTime = ignore,
+    Object? catchingId = ignore,
+    Object? apiSource = ignore,
+    Object? temperature = ignore,
+    Object? maxContextLength = ignore,
+    Object? topP = ignore,
+    Object? frequencyPenalty = ignore,
+    Object? presencePenalty = ignore,
+    Object? streamResponse = ignore,
+    Object? maxTokens = ignore,
+    Object? includeThinking = ignore,
   }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
-    });
+    return collection.updateProperties(
+          [id],
+          {
+            if (title != ignore) 1: title as String?,
+            if (systemPrompt != ignore) 3: systemPrompt as String?,
+            if (enabledTools != ignore) 4: enabledTools as bool?,
+            if (isCharacterSession != ignore) 5: isCharacterSession as bool?,
+            if (character != ignore) 6: character as String?,
+            if (lastMsgContent != ignore) 7: lastMsgContent as String?,
+            if (lastMsgTime != ignore) 8: lastMsgTime as DateTime?,
+            if (catchingId != ignore) 9: catchingId as int?,
+            if (apiSource != ignore) 10: apiSource as String?,
+            if (temperature != ignore) 11: temperature as double?,
+            if (maxContextLength != ignore) 12: maxContextLength as int?,
+            if (topP != ignore) 13: topP as double?,
+            if (frequencyPenalty != ignore) 14: frequencyPenalty as double?,
+            if (presencePenalty != ignore) 15: presencePenalty as double?,
+            if (streamResponse != ignore) 16: streamResponse as bool?,
+            if (maxTokens != ignore) 17: maxTokens as int?,
+            if (includeThinking != ignore) 18: includeThinking as bool?,
+          },
+        ) >
+        0;
   }
+}
 
-  QueryBuilder<ChatSession, ChatSession, QAfterWhereClause> characterIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'character',
-        value: [null],
-      ));
-    });
-  }
+sealed class _ChatSessionUpdateAll {
+  int call({
+    required List<int> id,
+    String? title,
+    String? systemPrompt,
+    bool? enabledTools,
+    bool? isCharacterSession,
+    String? character,
+    String? lastMsgContent,
+    DateTime? lastMsgTime,
+    int? catchingId,
+    String? apiSource,
+    double? temperature,
+    int? maxContextLength,
+    double? topP,
+    double? frequencyPenalty,
+    double? presencePenalty,
+    bool? streamResponse,
+    int? maxTokens,
+    bool? includeThinking,
+  });
+}
 
-  QueryBuilder<ChatSession, ChatSession, QAfterWhereClause>
-      characterIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.between(
-        indexName: r'character',
-        lower: [null],
-        includeLower: false,
-        upper: [],
-      ));
-    });
-  }
+class _ChatSessionUpdateAllImpl implements _ChatSessionUpdateAll {
+  const _ChatSessionUpdateAllImpl(this.collection);
 
-  QueryBuilder<ChatSession, ChatSession, QAfterWhereClause> characterEqualTo(
-      String? character) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'character',
-        value: [character],
-      ));
-    });
-  }
+  final IsarCollection<int, ChatSession> collection;
 
-  QueryBuilder<ChatSession, ChatSession, QAfterWhereClause> characterNotEqualTo(
-      String? character) {
-    return QueryBuilder.apply(this, (query) {
-      if (query.whereSort == Sort.asc) {
-        return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'character',
-              lower: [],
-              upper: [character],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'character',
-              lower: [character],
-              includeLower: false,
-              upper: [],
-            ));
-      } else {
-        return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'character',
-              lower: [character],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'character',
-              lower: [],
-              upper: [character],
-              includeUpper: false,
-            ));
-      }
+  @override
+  int call({
+    required List<int> id,
+    Object? title = ignore,
+    Object? systemPrompt = ignore,
+    Object? enabledTools = ignore,
+    Object? isCharacterSession = ignore,
+    Object? character = ignore,
+    Object? lastMsgContent = ignore,
+    Object? lastMsgTime = ignore,
+    Object? catchingId = ignore,
+    Object? apiSource = ignore,
+    Object? temperature = ignore,
+    Object? maxContextLength = ignore,
+    Object? topP = ignore,
+    Object? frequencyPenalty = ignore,
+    Object? presencePenalty = ignore,
+    Object? streamResponse = ignore,
+    Object? maxTokens = ignore,
+    Object? includeThinking = ignore,
+  }) {
+    return collection.updateProperties(id, {
+      if (title != ignore) 1: title as String?,
+      if (systemPrompt != ignore) 3: systemPrompt as String?,
+      if (enabledTools != ignore) 4: enabledTools as bool?,
+      if (isCharacterSession != ignore) 5: isCharacterSession as bool?,
+      if (character != ignore) 6: character as String?,
+      if (lastMsgContent != ignore) 7: lastMsgContent as String?,
+      if (lastMsgTime != ignore) 8: lastMsgTime as DateTime?,
+      if (catchingId != ignore) 9: catchingId as int?,
+      if (apiSource != ignore) 10: apiSource as String?,
+      if (temperature != ignore) 11: temperature as double?,
+      if (maxContextLength != ignore) 12: maxContextLength as int?,
+      if (topP != ignore) 13: topP as double?,
+      if (frequencyPenalty != ignore) 14: frequencyPenalty as double?,
+      if (presencePenalty != ignore) 15: presencePenalty as double?,
+      if (streamResponse != ignore) 16: streamResponse as bool?,
+      if (maxTokens != ignore) 17: maxTokens as int?,
+      if (includeThinking != ignore) 18: includeThinking as bool?,
     });
   }
+}
+
+extension ChatSessionUpdate on IsarCollection<int, ChatSession> {
+  _ChatSessionUpdate get update => _ChatSessionUpdateImpl(this);
+
+  _ChatSessionUpdateAll get updateAll => _ChatSessionUpdateAllImpl(this);
+}
+
+sealed class _ChatSessionQueryUpdate {
+  int call({
+    String? title,
+    String? systemPrompt,
+    bool? enabledTools,
+    bool? isCharacterSession,
+    String? character,
+    String? lastMsgContent,
+    DateTime? lastMsgTime,
+    int? catchingId,
+    String? apiSource,
+    double? temperature,
+    int? maxContextLength,
+    double? topP,
+    double? frequencyPenalty,
+    double? presencePenalty,
+    bool? streamResponse,
+    int? maxTokens,
+    bool? includeThinking,
+  });
+}
+
+class _ChatSessionQueryUpdateImpl implements _ChatSessionQueryUpdate {
+  const _ChatSessionQueryUpdateImpl(this.query, {this.limit});
+
+  final IsarQuery<ChatSession> query;
+  final int? limit;
+
+  @override
+  int call({
+    Object? title = ignore,
+    Object? systemPrompt = ignore,
+    Object? enabledTools = ignore,
+    Object? isCharacterSession = ignore,
+    Object? character = ignore,
+    Object? lastMsgContent = ignore,
+    Object? lastMsgTime = ignore,
+    Object? catchingId = ignore,
+    Object? apiSource = ignore,
+    Object? temperature = ignore,
+    Object? maxContextLength = ignore,
+    Object? topP = ignore,
+    Object? frequencyPenalty = ignore,
+    Object? presencePenalty = ignore,
+    Object? streamResponse = ignore,
+    Object? maxTokens = ignore,
+    Object? includeThinking = ignore,
+  }) {
+    return query.updateProperties(limit: limit, {
+      if (title != ignore) 1: title as String?,
+      if (systemPrompt != ignore) 3: systemPrompt as String?,
+      if (enabledTools != ignore) 4: enabledTools as bool?,
+      if (isCharacterSession != ignore) 5: isCharacterSession as bool?,
+      if (character != ignore) 6: character as String?,
+      if (lastMsgContent != ignore) 7: lastMsgContent as String?,
+      if (lastMsgTime != ignore) 8: lastMsgTime as DateTime?,
+      if (catchingId != ignore) 9: catchingId as int?,
+      if (apiSource != ignore) 10: apiSource as String?,
+      if (temperature != ignore) 11: temperature as double?,
+      if (maxContextLength != ignore) 12: maxContextLength as int?,
+      if (topP != ignore) 13: topP as double?,
+      if (frequencyPenalty != ignore) 14: frequencyPenalty as double?,
+      if (presencePenalty != ignore) 15: presencePenalty as double?,
+      if (streamResponse != ignore) 16: streamResponse as bool?,
+      if (maxTokens != ignore) 17: maxTokens as int?,
+      if (includeThinking != ignore) 18: includeThinking as bool?,
+    });
+  }
+}
+
+extension ChatSessionQueryUpdate on IsarQuery<ChatSession> {
+  _ChatSessionQueryUpdate get updateFirst =>
+      _ChatSessionQueryUpdateImpl(this, limit: 1);
+
+  _ChatSessionQueryUpdate get updateAll => _ChatSessionQueryUpdateImpl(this);
+}
+
+class _ChatSessionQueryBuilderUpdateImpl implements _ChatSessionQueryUpdate {
+  const _ChatSessionQueryBuilderUpdateImpl(this.query, {this.limit});
+
+  final QueryBuilder<ChatSession, ChatSession, QOperations> query;
+  final int? limit;
+
+  @override
+  int call({
+    Object? title = ignore,
+    Object? systemPrompt = ignore,
+    Object? enabledTools = ignore,
+    Object? isCharacterSession = ignore,
+    Object? character = ignore,
+    Object? lastMsgContent = ignore,
+    Object? lastMsgTime = ignore,
+    Object? catchingId = ignore,
+    Object? apiSource = ignore,
+    Object? temperature = ignore,
+    Object? maxContextLength = ignore,
+    Object? topP = ignore,
+    Object? frequencyPenalty = ignore,
+    Object? presencePenalty = ignore,
+    Object? streamResponse = ignore,
+    Object? maxTokens = ignore,
+    Object? includeThinking = ignore,
+  }) {
+    final q = query.build();
+    try {
+      return q.updateProperties(limit: limit, {
+        if (title != ignore) 1: title as String?,
+        if (systemPrompt != ignore) 3: systemPrompt as String?,
+        if (enabledTools != ignore) 4: enabledTools as bool?,
+        if (isCharacterSession != ignore) 5: isCharacterSession as bool?,
+        if (character != ignore) 6: character as String?,
+        if (lastMsgContent != ignore) 7: lastMsgContent as String?,
+        if (lastMsgTime != ignore) 8: lastMsgTime as DateTime?,
+        if (catchingId != ignore) 9: catchingId as int?,
+        if (apiSource != ignore) 10: apiSource as String?,
+        if (temperature != ignore) 11: temperature as double?,
+        if (maxContextLength != ignore) 12: maxContextLength as int?,
+        if (topP != ignore) 13: topP as double?,
+        if (frequencyPenalty != ignore) 14: frequencyPenalty as double?,
+        if (presencePenalty != ignore) 15: presencePenalty as double?,
+        if (streamResponse != ignore) 16: streamResponse as bool?,
+        if (maxTokens != ignore) 17: maxTokens as int?,
+        if (includeThinking != ignore) 18: includeThinking as bool?,
+      });
+    } finally {
+      q.close();
+    }
+  }
+}
+
+extension ChatSessionQueryBuilderUpdate
+    on QueryBuilder<ChatSession, ChatSession, QOperations> {
+  _ChatSessionQueryUpdate get updateFirst =>
+      _ChatSessionQueryBuilderUpdateImpl(this, limit: 1);
+
+  _ChatSessionQueryUpdate get updateAll =>
+      _ChatSessionQueryBuilderUpdateImpl(this);
 }
 
 extension ChatSessionQueryFilter
     on QueryBuilder<ChatSession, ChatSession, QFilterCondition> {
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'apiSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'apiSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'apiSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'apiSource',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'apiSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'apiSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'apiSource',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'apiSource',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'apiSource',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      apiSourceIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'apiSource',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      catchingIdIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'catchingId',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      catchingIdIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'catchingId',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      catchingIdEqualTo(int? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'catchingId',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      catchingIdGreaterThan(
-    int? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'catchingId',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      catchingIdLessThan(
-    int? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'catchingId',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      catchingIdBetween(
-    int? lower,
-    int? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'catchingId',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'character',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'character',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'character',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'character',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterLessThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'character',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterBetween(
-    String? lower,
-    String? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'character',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'character',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'character',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'character',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'character',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'character',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      characterIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'character',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      enabledToolsEqualTo(bool value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'enabledTools',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      frequencyPenaltyEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'frequencyPenalty',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      frequencyPenaltyGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'frequencyPenalty',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      frequencyPenaltyLessThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'frequencyPenalty',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      frequencyPenaltyBetween(
-    double lower,
-    double upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'frequencyPenalty',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    int value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        EqualCondition(property: 0, value: value),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+    int value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        GreaterCondition(property: 0, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  idGreaterThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 0, value: value),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+    int value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(LessCondition(property: 0, value: value));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  idLessThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 0, value: value),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> idBetween(
-    Id lower,
-    Id upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      includeThinkingEqualTo(bool value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'includeThinking',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      isCharacterSessionEqualTo(bool value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'isCharacterSession',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'lastMsgContent',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'lastMsgContent',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lastMsgContent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'lastMsgContent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentLessThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'lastMsgContent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentBetween(
-    String? lower,
-    String? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'lastMsgContent',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'lastMsgContent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'lastMsgContent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'lastMsgContent',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'lastMsgContent',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lastMsgContent',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgContentIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'lastMsgContent',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgTimeIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'lastMsgTime',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgTimeIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'lastMsgTime',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgTimeEqualTo(DateTime? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lastMsgTime',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgTimeGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'lastMsgTime',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgTimeLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'lastMsgTime',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      lastMsgTimeBetween(
-    DateTime? lower,
-    DateTime? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'lastMsgTime',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      maxContextLengthEqualTo(int value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'maxContextLength',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      maxContextLengthGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'maxContextLength',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      maxContextLengthLessThan(
-    int value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'maxContextLength',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      maxContextLengthBetween(
     int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
+    int upper,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'maxContextLength',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      maxTokensEqualTo(int value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'maxTokens',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      maxTokensGreaterThan(
-    int value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'maxTokens',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      maxTokensLessThan(
-    int value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'maxTokens',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      maxTokensBetween(
-    int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'maxTokens',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      presencePenaltyEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'presencePenalty',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      presencePenaltyGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'presencePenalty',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      presencePenaltyLessThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'presencePenalty',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      presencePenaltyBetween(
-    double lower,
-    double upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'presencePenalty',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      streamResponseEqualTo(bool value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'streamResponse',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'systemPrompt',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'systemPrompt',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'systemPrompt',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'systemPrompt',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'systemPrompt',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'systemPrompt',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'systemPrompt',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'systemPrompt',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'systemPrompt',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      systemPromptIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'systemPrompt',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      temperatureEqualTo(
-    double value, {
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'temperature',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      temperatureGreaterThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'temperature',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      temperatureLessThan(
-    double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'temperature',
-        value: value,
-        epsilon: epsilon,
-      ));
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      temperatureBetween(
-    double lower,
-    double upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    double epsilon = Query.epsilon,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'temperature',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        BetweenCondition(property: 0, lower: lower, upper: upper),
+      );
     });
   }
 
@@ -1561,61 +714,76 @@ extension ChatSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        EqualCondition(property: 1, value: value, caseSensitive: caseSensitive),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      titleGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
+  titleGreaterThan(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  titleGreaterThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> titleLessThan(
     String value, {
-    bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        LessCondition(property: 1, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  titleLessThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> titleBetween(
     String lower,
     String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'title',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 1,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1624,11 +792,13 @@ extension ChatSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
@@ -1637,116 +807,1284 @@ extension ChatSessionQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> titleContains(
-      String value,
-      {bool caseSensitive = true}) {
+    String value, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'title',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> titleMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'title',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 1,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> titleIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'title',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        const EqualCondition(property: 1, value: ''),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      titleIsNotEmpty() {
+  titleIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'title',
-        value: '',
-      ));
+      return query.addFilterCondition(
+        const GreaterCondition(property: 1, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  messagesElementEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 2, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  messagesElementGreaterThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 2, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  messagesElementGreaterThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 2, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  messagesElementLessThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(LessCondition(property: 2, value: value));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  messagesElementLessThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 2, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  messagesElementBetween(int lower, int upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 2, lower: lower, upper: upper),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  messagesIsEmpty() {
+    return not().messagesIsNotEmpty();
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  messagesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterOrEqualCondition(property: 2, value: null),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 3, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptGreaterThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptGreaterThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptLessThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 3, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptLessThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptBetween(String lower, String upper, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 3,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 3,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 3, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  systemPromptIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 3, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  enabledToolsEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 4, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  isCharacterSessionEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 5, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 6));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 6));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 6, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterGreaterThan(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterGreaterThanOrEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterLessThan(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 6, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterLessThanOrEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterBetween(String? lower, String? upper, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 6,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 6,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 6, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  characterIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 6, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 7));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 7));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 7, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentGreaterThan(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentGreaterThanOrEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentLessThan(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 7, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentLessThanOrEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentBetween(
+    String? lower,
+    String? upper, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 7,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 7,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 7, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgContentIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 7, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgTimeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 8));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgTimeIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 8));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgTimeEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 8, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgTimeGreaterThan(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 8, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgTimeGreaterThanOrEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 8, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgTimeLessThan(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(LessCondition(property: 8, value: value));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgTimeLessThanOrEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 8, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  lastMsgTimeBetween(DateTime? lower, DateTime? upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 8, lower: lower, upper: upper),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  catchingIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 9));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  catchingIdIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 9));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  catchingIdEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  catchingIdGreaterThan(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  catchingIdGreaterThanOrEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  catchingIdLessThan(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(LessCondition(property: 9, value: value));
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  catchingIdLessThanOrEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  catchingIdBetween(int? lower, int? upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 9, lower: lower, upper: upper),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(
+          property: 10,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceGreaterThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 10,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceGreaterThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 10,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceLessThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 10, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceLessThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 10,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceBetween(String lower, String upper, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 10,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 10,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 10,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 10,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 10,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 10, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  apiSourceIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 10, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  temperatureEqualTo(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 11, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  temperatureGreaterThan(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 11, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  temperatureGreaterThanOrEqualTo(
+    double value, {
+    double epsilon = Filter.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 11, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  temperatureLessThan(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 11, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  temperatureLessThanOrEqualTo(
+    double value, {
+    double epsilon = Filter.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 11, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  temperatureBetween(
+    double lower,
+    double upper, {
+    double epsilon = Filter.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 11,
+          lower: lower,
+          upper: upper,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxContextLengthEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 12, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxContextLengthGreaterThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 12, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxContextLengthGreaterThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 12, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxContextLengthLessThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 12, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxContextLengthLessThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 12, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxContextLengthBetween(int lower, int upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 12, lower: lower, upper: upper),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> topPEqualTo(
     double value, {
-    double epsilon = Query.epsilon,
+    double epsilon = Filter.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'topP',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        EqualCondition(property: 13, value: value, epsilon: epsilon),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> topPGreaterThan(
     double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
+    double epsilon = Filter.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'topP',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        GreaterCondition(property: 13, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  topPGreaterThanOrEqualTo(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 13, value: value, epsilon: epsilon),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> topPLessThan(
     double value, {
-    bool include = false,
-    double epsilon = Query.epsilon,
+    double epsilon = Filter.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'topP',
-        value: value,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        LessCondition(property: 13, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  topPLessThanOrEqualTo(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 13, value: value, epsilon: epsilon),
+      );
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> topPBetween(
     double lower,
     double upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    double epsilon = Query.epsilon,
+    double epsilon = Filter.epsilon,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'topP',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        epsilon: epsilon,
-      ));
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 13,
+          lower: lower,
+          upper: upper,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  frequencyPenaltyEqualTo(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 14, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  frequencyPenaltyGreaterThan(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 14, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  frequencyPenaltyGreaterThanOrEqualTo(
+    double value, {
+    double epsilon = Filter.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 14, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  frequencyPenaltyLessThan(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 14, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  frequencyPenaltyLessThanOrEqualTo(
+    double value, {
+    double epsilon = Filter.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 14, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  frequencyPenaltyBetween(
+    double lower,
+    double upper, {
+    double epsilon = Filter.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 14,
+          lower: lower,
+          upper: upper,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  presencePenaltyEqualTo(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 15, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  presencePenaltyGreaterThan(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 15, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  presencePenaltyGreaterThanOrEqualTo(
+    double value, {
+    double epsilon = Filter.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 15, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  presencePenaltyLessThan(double value, {double epsilon = Filter.epsilon}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 15, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  presencePenaltyLessThanOrEqualTo(
+    double value, {
+    double epsilon = Filter.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 15, value: value, epsilon: epsilon),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  presencePenaltyBetween(
+    double lower,
+    double upper, {
+    double epsilon = Filter.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 15,
+          lower: lower,
+          upper: upper,
+
+          epsilon: epsilon,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  streamResponseEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 16, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxTokensEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 17, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxTokensGreaterThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 17, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxTokensGreaterThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 17, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxTokensLessThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 17, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxTokensLessThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 17, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  maxTokensBetween(int lower, int upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 17, lower: lower, upper: upper),
+      );
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
+  includeThinkingEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 18, value: value),
+      );
     });
   }
 }
@@ -1754,747 +2092,1000 @@ extension ChatSessionQueryFilter
 extension ChatSessionQueryObject
     on QueryBuilder<ChatSession, ChatSession, QFilterCondition> {}
 
-extension ChatSessionQueryLinks
-    on QueryBuilder<ChatSession, ChatSession, QFilterCondition> {
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition> messages(
-      FilterQuery<ChatMessage> q) {
-    return QueryBuilder.apply(this, (query) {
-      return query.link(q, r'messages');
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      messagesLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'messages', length, true, length, true);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      messagesIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'messages', 0, true, 0, true);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      messagesIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'messages', 0, false, 999999, true);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      messagesLengthLessThan(
-    int length, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'messages', 0, true, length, include);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      messagesLengthGreaterThan(
-    int length, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'messages', length, include, 999999, true);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterFilterCondition>
-      messagesLengthBetween(
-    int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(
-          r'messages', lower, includeLower, upper, includeUpper);
-    });
-  }
-}
-
 extension ChatSessionQuerySortBy
     on QueryBuilder<ChatSession, ChatSession, QSortBy> {
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByApiSource() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortById() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'apiSource', Sort.asc);
+      return query.addSortBy(0);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByApiSourceDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByIdDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'apiSource', Sort.desc);
+      return query.addSortBy(0, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByCatchingId() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByTitle({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'catchingId', Sort.asc);
+      return query.addSortBy(1, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByCatchingIdDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByTitleDesc({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'catchingId', Sort.desc);
+      return query.addSortBy(1, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByCharacter() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortBySystemPrompt({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'character', Sort.asc);
+      return query.addSortBy(3, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByCharacterDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortBySystemPromptDesc({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'character', Sort.desc);
+      return query.addSortBy(3, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByEnabledTools() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'enabledTools', Sort.asc);
+      return query.addSortBy(4);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByEnabledToolsDesc() {
+  sortByEnabledToolsDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'enabledTools', Sort.desc);
+      return query.addSortBy(4, sort: Sort.desc);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByFrequencyPenalty() {
+  sortByIsCharacterSession() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'frequencyPenalty', Sort.asc);
+      return query.addSortBy(5);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByFrequencyPenaltyDesc() {
+  sortByIsCharacterSessionDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'frequencyPenalty', Sort.desc);
+      return query.addSortBy(5, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByIncludeThinking() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByCharacter({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'includeThinking', Sort.asc);
+      return query.addSortBy(6, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByIncludeThinkingDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByCharacterDesc({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'includeThinking', Sort.desc);
+      return query.addSortBy(6, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByIsCharacterSession() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByLastMsgContent({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'isCharacterSession', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByIsCharacterSessionDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'isCharacterSession', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByLastMsgContent() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastMsgContent', Sort.asc);
+      return query.addSortBy(7, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByLastMsgContentDesc() {
+  sortByLastMsgContentDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastMsgContent', Sort.desc);
+      return query.addSortBy(7, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByLastMsgTime() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastMsgTime', Sort.asc);
+      return query.addSortBy(8);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByLastMsgTimeDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastMsgTime', Sort.desc);
+      return query.addSortBy(8, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByMaxContextLength() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByCatchingId() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'maxContextLength', Sort.asc);
+      return query.addSortBy(9);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByMaxContextLengthDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByCatchingIdDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'maxContextLength', Sort.desc);
+      return query.addSortBy(9, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByMaxTokens() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByApiSource({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'maxTokens', Sort.asc);
+      return query.addSortBy(10, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByMaxTokensDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByApiSourceDesc({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'maxTokens', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByPresencePenalty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'presencePenalty', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByPresencePenaltyDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'presencePenalty', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByStreamResponse() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'streamResponse', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortByStreamResponseDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'streamResponse', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortBySystemPrompt() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'systemPrompt', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      sortBySystemPromptDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'systemPrompt', Sort.desc);
+      return query.addSortBy(10, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByTemperature() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'temperature', Sort.asc);
+      return query.addSortBy(11);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByTemperatureDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'temperature', Sort.desc);
+      return query.addSortBy(11, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByTitle() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  sortByMaxContextLength() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'title', Sort.asc);
+      return query.addSortBy(12);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByTitleDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  sortByMaxContextLengthDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'title', Sort.desc);
+      return query.addSortBy(12, sort: Sort.desc);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByTopP() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'topP', Sort.asc);
+      return query.addSortBy(13);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByTopPDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'topP', Sort.desc);
+      return query.addSortBy(13, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  sortByFrequencyPenalty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(14);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  sortByFrequencyPenaltyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(14, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByPresencePenalty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(15);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  sortByPresencePenaltyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(15, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByStreamResponse() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(16);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  sortByStreamResponseDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(16, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByMaxTokens() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(17);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByMaxTokensDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(17, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> sortByIncludeThinking() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(18);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  sortByIncludeThinkingDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(18, sort: Sort.desc);
     });
   }
 }
 
 extension ChatSessionQuerySortThenBy
     on QueryBuilder<ChatSession, ChatSession, QSortThenBy> {
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByApiSource() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'apiSource', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByApiSourceDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'apiSource', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByCatchingId() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'catchingId', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByCatchingIdDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'catchingId', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByCharacter() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'character', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByCharacterDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'character', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByEnabledTools() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'enabledTools', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByEnabledToolsDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'enabledTools', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByFrequencyPenalty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'frequencyPenalty', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByFrequencyPenaltyDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'frequencyPenalty', Sort.desc);
-    });
-  }
-
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'id', Sort.asc);
+      return query.addSortBy(0);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'id', Sort.desc);
+      return query.addSortBy(0, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByIncludeThinking() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByTitle({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'includeThinking', Sort.asc);
+      return query.addSortBy(1, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByTitleDesc({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(1, sort: Sort.desc, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenBySystemPrompt({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(3, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenBySystemPromptDesc({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(3, sort: Sort.desc, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByEnabledTools() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(4);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByIncludeThinkingDesc() {
+  thenByEnabledToolsDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'includeThinking', Sort.desc);
+      return query.addSortBy(4, sort: Sort.desc);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByIsCharacterSession() {
+  thenByIsCharacterSession() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'isCharacterSession', Sort.asc);
+      return query.addSortBy(5);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByIsCharacterSessionDesc() {
+  thenByIsCharacterSessionDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'isCharacterSession', Sort.desc);
+      return query.addSortBy(5, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByLastMsgContent() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByCharacter({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastMsgContent', Sort.asc);
+      return query.addSortBy(6, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByCharacterDesc({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(6, sort: Sort.desc, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByLastMsgContent({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(7, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByLastMsgContentDesc() {
+  thenByLastMsgContentDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastMsgContent', Sort.desc);
+      return query.addSortBy(7, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByLastMsgTime() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastMsgTime', Sort.asc);
+      return query.addSortBy(8);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByLastMsgTimeDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastMsgTime', Sort.desc);
+      return query.addSortBy(8, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByMaxContextLength() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByCatchingId() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'maxContextLength', Sort.asc);
+      return query.addSortBy(9);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByMaxContextLengthDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByCatchingIdDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'maxContextLength', Sort.desc);
+      return query.addSortBy(9, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByMaxTokens() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByApiSource({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'maxTokens', Sort.asc);
+      return query.addSortBy(10, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByMaxTokensDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByApiSourceDesc({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'maxTokens', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByPresencePenalty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'presencePenalty', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByPresencePenaltyDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'presencePenalty', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByStreamResponse() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'streamResponse', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenByStreamResponseDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'streamResponse', Sort.desc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenBySystemPrompt() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'systemPrompt', Sort.asc);
-    });
-  }
-
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
-      thenBySystemPromptDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'systemPrompt', Sort.desc);
+      return query.addSortBy(10, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByTemperature() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'temperature', Sort.asc);
+      return query.addSortBy(11);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByTemperatureDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'temperature', Sort.desc);
+      return query.addSortBy(11, sort: Sort.desc);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByTitle() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  thenByMaxContextLength() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'title', Sort.asc);
+      return query.addSortBy(12);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByTitleDesc() {
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  thenByMaxContextLengthDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'title', Sort.desc);
+      return query.addSortBy(12, sort: Sort.desc);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByTopP() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'topP', Sort.asc);
+      return query.addSortBy(13);
     });
   }
 
   QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByTopPDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'topP', Sort.desc);
+      return query.addSortBy(13, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  thenByFrequencyPenalty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(14);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  thenByFrequencyPenaltyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(14, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByPresencePenalty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(15);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  thenByPresencePenaltyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(15, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByStreamResponse() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(16);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  thenByStreamResponseDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(16, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByMaxTokens() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(17);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByMaxTokensDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(17, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy> thenByIncludeThinking() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(18);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterSortBy>
+  thenByIncludeThinkingDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(18, sort: Sort.desc);
     });
   }
 }
 
 extension ChatSessionQueryWhereDistinct
     on QueryBuilder<ChatSession, ChatSession, QDistinct> {
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByApiSource(
-      {bool caseSensitive = true}) {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct> distinctByTitle({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'apiSource', caseSensitive: caseSensitive);
+      return query.addDistinctBy(1, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByCatchingId() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct> distinctByMessages() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'catchingId');
+      return query.addDistinctBy(2);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByCharacter(
-      {bool caseSensitive = true}) {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctBySystemPrompt({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'character', caseSensitive: caseSensitive);
+      return query.addDistinctBy(3, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByEnabledTools() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByEnabledTools() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'enabledTools');
+      return query.addDistinctBy(4);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct>
-      distinctByFrequencyPenalty() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByIsCharacterSession() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'frequencyPenalty');
+      return query.addDistinctBy(5);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct>
-      distinctByIncludeThinking() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct> distinctByCharacter({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'includeThinking');
+      return query.addDistinctBy(6, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct>
-      distinctByIsCharacterSession() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByLastMsgContent({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'isCharacterSession');
+      return query.addDistinctBy(7, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByLastMsgContent(
-      {bool caseSensitive = true}) {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByLastMsgTime() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'lastMsgContent',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(8);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByLastMsgTime() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByCatchingId() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'lastMsgTime');
+      return query.addDistinctBy(9);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct>
-      distinctByMaxContextLength() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct> distinctByApiSource({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'maxContextLength');
+      return query.addDistinctBy(10, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByMaxTokens() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByTemperature() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'maxTokens');
+      return query.addDistinctBy(11);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct>
-      distinctByPresencePenalty() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByMaxContextLength() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'presencePenalty');
+      return query.addDistinctBy(12);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByStreamResponse() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct> distinctByTopP() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'streamResponse');
+      return query.addDistinctBy(13);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctBySystemPrompt(
-      {bool caseSensitive = true}) {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByFrequencyPenalty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'systemPrompt', caseSensitive: caseSensitive);
+      return query.addDistinctBy(14);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByTemperature() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByPresencePenalty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'temperature');
+      return query.addDistinctBy(15);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByTitle(
-      {bool caseSensitive = true}) {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByStreamResponse() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'title', caseSensitive: caseSensitive);
+      return query.addDistinctBy(16);
     });
   }
 
-  QueryBuilder<ChatSession, ChatSession, QDistinct> distinctByTopP() {
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct> distinctByMaxTokens() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'topP');
+      return query.addDistinctBy(17);
+    });
+  }
+
+  QueryBuilder<ChatSession, ChatSession, QAfterDistinct>
+  distinctByIncludeThinking() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(18);
     });
   }
 }
 
-extension ChatSessionQueryProperty
-    on QueryBuilder<ChatSession, ChatSession, QQueryProperty> {
-  QueryBuilder<ChatSession, int, QQueryOperations> idProperty() {
+extension ChatSessionQueryProperty1
+    on QueryBuilder<ChatSession, ChatSession, QProperty> {
+  QueryBuilder<ChatSession, int, QAfterProperty> idProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'id');
+      return query.addProperty(0);
     });
   }
 
-  QueryBuilder<ChatSession, String, QQueryOperations> apiSourceProperty() {
+  QueryBuilder<ChatSession, String, QAfterProperty> titleProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'apiSource');
+      return query.addProperty(1);
     });
   }
 
-  QueryBuilder<ChatSession, int?, QQueryOperations> catchingIdProperty() {
+  QueryBuilder<ChatSession, List<int>, QAfterProperty> messagesProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'catchingId');
+      return query.addProperty(2);
     });
   }
 
-  QueryBuilder<ChatSession, String?, QQueryOperations> characterProperty() {
+  QueryBuilder<ChatSession, String, QAfterProperty> systemPromptProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'character');
+      return query.addProperty(3);
     });
   }
 
-  QueryBuilder<ChatSession, bool, QQueryOperations> enabledToolsProperty() {
+  QueryBuilder<ChatSession, bool, QAfterProperty> enabledToolsProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'enabledTools');
+      return query.addProperty(4);
     });
   }
 
-  QueryBuilder<ChatSession, double, QQueryOperations>
-      frequencyPenaltyProperty() {
+  QueryBuilder<ChatSession, bool, QAfterProperty> isCharacterSessionProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'frequencyPenalty');
+      return query.addProperty(5);
     });
   }
 
-  QueryBuilder<ChatSession, bool, QQueryOperations> includeThinkingProperty() {
+  QueryBuilder<ChatSession, String?, QAfterProperty> characterProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'includeThinking');
+      return query.addProperty(6);
     });
   }
 
-  QueryBuilder<ChatSession, bool, QQueryOperations>
-      isCharacterSessionProperty() {
+  QueryBuilder<ChatSession, String?, QAfterProperty> lastMsgContentProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'isCharacterSession');
+      return query.addProperty(7);
     });
   }
 
-  QueryBuilder<ChatSession, String?, QQueryOperations>
-      lastMsgContentProperty() {
+  QueryBuilder<ChatSession, DateTime?, QAfterProperty> lastMsgTimeProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'lastMsgContent');
+      return query.addProperty(8);
     });
   }
 
-  QueryBuilder<ChatSession, DateTime?, QQueryOperations> lastMsgTimeProperty() {
+  QueryBuilder<ChatSession, int?, QAfterProperty> catchingIdProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'lastMsgTime');
+      return query.addProperty(9);
     });
   }
 
-  QueryBuilder<ChatSession, int, QQueryOperations> maxContextLengthProperty() {
+  QueryBuilder<ChatSession, String, QAfterProperty> apiSourceProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'maxContextLength');
+      return query.addProperty(10);
     });
   }
 
-  QueryBuilder<ChatSession, int, QQueryOperations> maxTokensProperty() {
+  QueryBuilder<ChatSession, double, QAfterProperty> temperatureProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'maxTokens');
+      return query.addProperty(11);
     });
   }
 
-  QueryBuilder<ChatSession, double, QQueryOperations>
-      presencePenaltyProperty() {
+  QueryBuilder<ChatSession, int, QAfterProperty> maxContextLengthProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'presencePenalty');
+      return query.addProperty(12);
     });
   }
 
-  QueryBuilder<ChatSession, bool, QQueryOperations> streamResponseProperty() {
+  QueryBuilder<ChatSession, double, QAfterProperty> topPProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'streamResponse');
+      return query.addProperty(13);
     });
   }
 
-  QueryBuilder<ChatSession, String, QQueryOperations> systemPromptProperty() {
+  QueryBuilder<ChatSession, double, QAfterProperty> frequencyPenaltyProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'systemPrompt');
+      return query.addProperty(14);
     });
   }
 
-  QueryBuilder<ChatSession, double, QQueryOperations> temperatureProperty() {
+  QueryBuilder<ChatSession, double, QAfterProperty> presencePenaltyProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'temperature');
+      return query.addProperty(15);
     });
   }
 
-  QueryBuilder<ChatSession, String, QQueryOperations> titleProperty() {
+  QueryBuilder<ChatSession, bool, QAfterProperty> streamResponseProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'title');
+      return query.addProperty(16);
     });
   }
 
-  QueryBuilder<ChatSession, double, QQueryOperations> topPProperty() {
+  QueryBuilder<ChatSession, int, QAfterProperty> maxTokensProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'topP');
+      return query.addProperty(17);
+    });
+  }
+
+  QueryBuilder<ChatSession, bool, QAfterProperty> includeThinkingProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(18);
+    });
+  }
+}
+
+extension ChatSessionQueryProperty2<R>
+    on QueryBuilder<ChatSession, R, QAfterProperty> {
+  QueryBuilder<ChatSession, (R, int), QAfterProperty> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(0);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, String), QAfterProperty> titleProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(1);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, List<int>), QAfterProperty> messagesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(2);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, String), QAfterProperty>
+  systemPromptProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(3);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, bool), QAfterProperty> enabledToolsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(4);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, bool), QAfterProperty>
+  isCharacterSessionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(5);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, String?), QAfterProperty> characterProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(6);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, String?), QAfterProperty>
+  lastMsgContentProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(7);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, DateTime?), QAfterProperty>
+  lastMsgTimeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(8);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, int?), QAfterProperty> catchingIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(9);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, String), QAfterProperty> apiSourceProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(10);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, double), QAfterProperty> temperatureProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(11);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, int), QAfterProperty>
+  maxContextLengthProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(12);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, double), QAfterProperty> topPProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(13);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, double), QAfterProperty>
+  frequencyPenaltyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(14);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, double), QAfterProperty>
+  presencePenaltyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(15);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, bool), QAfterProperty>
+  streamResponseProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(16);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, int), QAfterProperty> maxTokensProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(17);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R, bool), QAfterProperty>
+  includeThinkingProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(18);
+    });
+  }
+}
+
+extension ChatSessionQueryProperty3<R1, R2>
+    on QueryBuilder<ChatSession, (R1, R2), QAfterProperty> {
+  QueryBuilder<ChatSession, (R1, R2, int), QOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(0);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, String), QOperations> titleProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(1);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, List<int>), QOperations>
+  messagesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(2);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, String), QOperations>
+  systemPromptProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(3);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, bool), QOperations>
+  enabledToolsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(4);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, bool), QOperations>
+  isCharacterSessionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(5);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, String?), QOperations>
+  characterProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(6);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, String?), QOperations>
+  lastMsgContentProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(7);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, DateTime?), QOperations>
+  lastMsgTimeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(8);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, int?), QOperations> catchingIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(9);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, String), QOperations> apiSourceProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(10);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, double), QOperations>
+  temperatureProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(11);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, int), QOperations>
+  maxContextLengthProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(12);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, double), QOperations> topPProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(13);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, double), QOperations>
+  frequencyPenaltyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(14);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, double), QOperations>
+  presencePenaltyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(15);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, bool), QOperations>
+  streamResponseProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(16);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, int), QOperations> maxTokensProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(17);
+    });
+  }
+
+  QueryBuilder<ChatSession, (R1, R2, bool), QOperations>
+  includeThinkingProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(18);
     });
   }
 }

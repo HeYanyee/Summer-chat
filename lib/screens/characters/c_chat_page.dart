@@ -1,9 +1,10 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import '../../services/storage_service.dart';
 import '../../services/voice_service.dart';
 import '../../services/tos_service.dart';
-import '../../utils/constants.dart';
+import '../../services/timer_service.dart';
 import 'c_chat_controller.dart';
 import '../../widgets/chat_menu.dart';
 import '../../widgets/input_area.dart';
@@ -29,7 +30,9 @@ class _CharacterChatPageState extends State<CharacterChatPage> {
   bool _isFocused = false;
   bool _showEmojiPicker = false;
   String? _selectedImagePath;
-  String? _imageDesc; // 删了报错
+
+  /// 定时器触发事件订阅（AI 设置的定时器到期后刷新对话）
+  StreamSubscription<int>? _timerSub;
 
 
   @override
@@ -43,7 +46,10 @@ class _CharacterChatPageState extends State<CharacterChatPage> {
     _characterChatController.addListener(() => setState(() {}));
     _characterChatController.initialize();
     VoiceService().initialize();
-    
+
+    // 监听定时器触发：AI 主动发送消息后刷新本会话对话记录
+    _timerSub = TimerService().onTimerFired.listen(_onTimerFired);
+
     _focusNode.addListener(() {
       setState(() {
         _isFocused = _focusNode.hasFocus;
@@ -56,8 +62,17 @@ class _CharacterChatPageState extends State<CharacterChatPage> {
     });
   }
 
+  /// 定时器触发回调：仅当触发会话为本会话时刷新
+  void _onTimerFired(int sessionId) {
+    final card = _characterChatController.characterCard;
+    if (card != null && card.session == sessionId) {
+      _characterChatController.reloadFromDatabase();
+    }
+  }
+
   @override
   void dispose() {
+    _timerSub?.cancel();
     _characterChatController.dispose();
     _focusNode.dispose();
     _textController.dispose();
@@ -117,10 +132,10 @@ class _CharacterChatPageState extends State<CharacterChatPage> {
       allowMultiple: false,
     );
     if (result == null || result.files.isEmpty) return;
+    if (!mounted) return;
 
     setState(() {
       _selectedImagePath = result.files.single.path;
-      _imageDesc = '';
     });
 
     // 2. 弹窗输入说明
@@ -155,7 +170,6 @@ class _CharacterChatPageState extends State<CharacterChatPage> {
                 Navigator.pop(context);
                 setState(() {
                   _selectedImagePath = null;
-                  _imageDesc = null;
                 });
               },
               child: const Text('取消'),
@@ -173,6 +187,7 @@ class _CharacterChatPageState extends State<CharacterChatPage> {
                 try {
                   url = await TosService.uploadFileAndGetUrl(_selectedImagePath!);
                 } catch (e) {
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('图片上传失败: $e')),
                   );
@@ -197,7 +212,6 @@ class _CharacterChatPageState extends State<CharacterChatPage> {
 
                 setState(() {
                   _selectedImagePath = null;
-                  _imageDesc = null;
                 });
               },
               child: const Text('发送'),
@@ -217,15 +231,18 @@ class _CharacterChatPageState extends State<CharacterChatPage> {
         builder: (context) => CharacterDetailsPage(
           card: _characterChatController.characterCard!,
           onSettingsSaved: (card) {
-            IsarStorageService.saveCharacterCard(card);
+            _characterChatController.updateCharacterCard(card);
             setState(() {
             // _characterChatController.characterCard=card;
-            _characterChatController.updateCharacterCard(card);
           });
           },
         ),
       ),
-    );
+    ).then((_) {
+      // 从详情页返回后强制重新加载：
+      // 云端导入并覆盖角色卡会生成新的 session，需刷新对话记录
+      _characterChatController.reloadFromDatabase();
+    });
   }
 
   String _formatTime(DateTime timestamp) {
@@ -342,8 +359,8 @@ class _CharacterChatPageState extends State<CharacterChatPage> {
                           child: ChatMenu(
                             onEmoji: _toggleEmojiPicker,
                             onImage: _showImageUploadDialog, // 直接传递方法
-                            onFile: () => print("文件上传"),
-                            onVoice: () => print("语音输入"),
+                            onFile: () => debugPrint("文件上传"),
+                            onVoice: () => debugPrint("语音输入"),
                           ),
                         ),
                       if (_showEmojiPicker) // 新增：表情选择器

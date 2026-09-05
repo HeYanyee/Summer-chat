@@ -11,13 +11,13 @@ class ChatSettingsPage extends StatefulWidget {
   final Function(ChatSession) onSettingsSaved; // 添加回调函数
   
   const ChatSettingsPage({
-    Key? key, 
+    super.key,
     required this.session,
     required this.onSettingsSaved, // 接收回调
-  }) : super(key: key);
+  });
 
   @override
-  _ChatSettingsPageState createState() => _ChatSettingsPageState();
+  State<ChatSettingsPage> createState() => _ChatSettingsPageState();
 }
 class _ChatSettingsPageState extends State<ChatSettingsPage> {
   String? _character;
@@ -64,7 +64,7 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.warmGrey200, 
+      backgroundColor: Theme.of(context).colorScheme.surface, 
       appBar: AppBar(
         title: Text("${widget.session.title} - 设置"),
         actions: [
@@ -211,7 +211,7 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
                     value: card.name,
                     child: Text(card.name),
                   );
-                }).toList(),
+                }),
               ];
 
               return DropdownButtonFormField<String>(
@@ -255,110 +255,6 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
     );
   }
 
-  Widget _buildTemperatureSlider() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text("温度 (随机性):", style: TextStyle(fontSize: 16)),
-            Text(_temperature.toStringAsFixed(1)),
-          ],
-        ),
-        Slider(
-          value: _temperature,
-          min: 0.0,
-          max: 1.0,
-          divisions: 10,
-          label: _temperature.toStringAsFixed(1),
-          onChanged: (value) => setState(() => _temperature = value),
-        ),
-        const Text(
-          "较低值 = 更专注/确定性\n较高值 = 更多样化/创造性",
-          style: TextStyle(fontSize: 12, color: Colors.grey),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTopPSlider() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text("Top-p 采样:", style: TextStyle(fontSize: 16)),
-            Text(_topP.toStringAsFixed(1)),
-          ],
-        ),
-        Slider(
-          value: _topP,
-          min: 0.0,
-          max: 1.0,
-          divisions: 10,
-          label: _topP.toStringAsFixed(1),
-          onChanged: (value) => setState(() => _topP = value),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFrequencyPenaltySlider() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text("频率惩罚:", style: TextStyle(fontSize: 16)),
-            Text(_frequencyPenalty.toStringAsFixed(1)),
-          ],
-        ),
-        Slider(
-          value: _frequencyPenalty,
-          min: -2.0,
-          max: 2.0,
-          divisions: 40,
-          label: _frequencyPenalty.toStringAsFixed(1),
-          onChanged: (value) => setState(() => _frequencyPenalty = value),
-        ),
-        const Text(
-          "正值减少重复内容\n负值增加重复内容",
-          style: TextStyle(fontSize: 12, color: Colors.grey),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPresencePenaltySlider() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text("存在惩罚:", style: TextStyle(fontSize: 16)),
-            Text(_presencePenalty.toStringAsFixed(1)),
-          ],
-        ),
-        Slider(
-          value: _presencePenalty,
-          min: -2.0,
-          max: 2.0,
-          divisions: 40,
-          label: _presencePenalty.toStringAsFixed(1),
-          onChanged: (value) => setState(() => _presencePenalty = value),
-        ),
-        const Text(
-          "正值鼓励新话题\n负值停留在当前话题",
-          style: TextStyle(fontSize: 12, color: Colors.grey),
-        ),
-      ],
-    );
-  }
-
   Widget _buildMaxTokensSlider() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,7 +286,7 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
         Switch(
           value: _includeThinking,
           onChanged: (v) => setState(() => _includeThinking = v),
-          activeColor: AppColors.primary,
+          activeThumbColor: AppColors.primary,
         ),
       ],
     );
@@ -427,6 +323,7 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
     try {
       // 获取所有消息文本
       final messages = await IsarStorageService.exportSessionMessagesToJsonText(widget.session.id, context: context);
+      if (!mounted) return;
 
       showDialog(
         context: context,
@@ -443,7 +340,9 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
               TextButton(
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: messages));
+                  if (!ctx.mounted) return;
                   Navigator.of(ctx).pop();
+                  if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('聊天记录已复制到剪贴板')),
                   );
@@ -459,6 +358,7 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
         },
       );
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('加载聊天记录失败: $e')),
       );
@@ -474,6 +374,7 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
             );
 
             if (selectedDirectory != null && selectedDirectory.isNotEmpty) {
+              if (!mounted) return;
               try {
                 await IsarStorageService.exportSessionMessagesToJson(
                   widget.session.id,
@@ -481,6 +382,7 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
                   directoryPath: selectedDirectory,
                 );
               } catch (e) {
+                if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('导出失败: $e')),
                 );
@@ -595,6 +497,7 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
       // 触发回调
       widget.onSettingsSaved(updatedSession);
       
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('设置已保存'),
@@ -603,6 +506,7 @@ class _ChatSettingsPageState extends State<ChatSettingsPage> {
       );
       Navigator.pop(context);
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('保存失败: $e')),
       );

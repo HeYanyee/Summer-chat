@@ -246,8 +246,10 @@ class LocationService {
 
       // 3. 获取单次位置（高精度 GPS）
       Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 10),
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: const Duration(seconds: 10),
+        ),
       );
 
       return LocationResult(
@@ -289,8 +291,10 @@ class LocationService {
 
       // 获取中精度位置（Wi-Fi/基站定位）
       Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-        timeLimit: const Duration(seconds: 10),
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 10),
+        ),
       );
 
       return LocationResult(
@@ -333,8 +337,10 @@ class LocationService {
   static Future<LocationResult> _getWindowsHighAccuracyLocation() async {
     try {
       Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 5),
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: const Duration(seconds: 5),
+        ),
       ).timeout(const Duration(seconds: 6));
 
       return LocationResult(
@@ -354,8 +360,10 @@ class LocationService {
   static Future<LocationResult> _getWindowsMediumAccuracyLocation() async {
     try {
       Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-        timeLimit: const Duration(seconds: 5),
+        locationSettings: LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 5),
+        ),
       ).timeout(const Duration(seconds: 6));
 
       return LocationResult(

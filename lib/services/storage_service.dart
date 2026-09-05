@@ -4,15 +4,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:summer/models/tool.dart';
 import 'package:summer/tools/note_tool.dart';
 import 'package:summer/tools/tool_list.dart';
-import '../utils/constants.dart';
 import '../models/chat_session.dart';
 import '../models/chat_message.dart';
 import '../models/app_settings.dart';
 import '../models/character_card.dart';
 import '../services/tos_service.dart';
-import 'package:path/path.dart' as path;
 import 'package:http/http.dart' as http;
-import 'package:isar/isar.dart';
+import 'package:isar_plus/isar_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'dart:async'; // 引入 Completer
@@ -33,10 +31,12 @@ class ToolStorageService {
   static const String _toolsFileName = 'custom_tools.json';
   static const String _presetToolsFileName = 'preset_tools.json';
   static const String _wallpaperPathFileName = 'wallpaper_path.txt';
+  static const String _companionSettingsFileName = 'companion_settings.json';
   
   late String _toolsFilePath;
   late String _presetToolsFilePath;
   late String _wallpaperPathFilePath;
+  late String _companionSettingsFilePath;
 
   // 初始化文件路径
   Future<void> initialize() async {
@@ -44,6 +44,7 @@ class ToolStorageService {
     _toolsFilePath = '${dir.path}/$_toolsFileName';
     _presetToolsFilePath = '${dir.path}/$_presetToolsFileName';
     _wallpaperPathFilePath = '${dir.path}/$_wallpaperPathFileName';
+    _companionSettingsFilePath = '${dir.path}/$_companionSettingsFileName';
     
     // 确保预设工具文件存在
     await _ensurePresetToolsFile();
@@ -82,6 +83,63 @@ class ToolStorageService {
     } catch (e) {
       debugPrint('删除壁纸路径失败: $e');
     }
+  }
+
+  // ========== 陪伴页设置（companion_settings.json） ==========
+
+  /// 读取陪伴设置（JSON），文件不存在或解析失败时返回空 Map
+  Future<Map<String, dynamic>> loadCompanionSettings() async {
+    try {
+      final file = File(_companionSettingsFilePath);
+      if (!await file.exists()) return {};
+      final content = await file.readAsString();
+      if (content.isEmpty) return {};
+      return jsonDecode(content) as Map<String, dynamic>;
+    } catch (e) {
+      debugPrint('读取陪伴设置失败: $e');
+      return {};
+    }
+  }
+
+  /// 保存陪伴设置（覆盖写入）
+  Future<void> saveCompanionSettings(Map<String, dynamic> settings) async {
+    try {
+      final file = File(_companionSettingsFilePath);
+      await file.writeAsString(jsonEncode(settings));
+    } catch (e) {
+      debugPrint('保存陪伴设置失败: $e');
+    }
+  }
+
+  /// 读取陪伴页绑定的角色卡 id（null = 未绑定）
+  Future<int?> loadCompanionCharacterId() async {
+    final settings = await loadCompanionSettings();
+    final v = settings['characterId'];
+    return v is int ? v : null;
+  }
+
+  /// 保存陪伴页绑定的角色卡 id（传 null 表示解绑）
+  Future<void> saveCompanionCharacterId(int? characterId) async {
+    final settings = await loadCompanionSettings();
+    if (characterId == null) {
+      settings.remove('characterId');
+    } else {
+      settings['characterId'] = characterId;
+    }
+    await saveCompanionSettings(settings);
+  }
+
+  /// 读取陪伴页消息气泡区是否展开（默认展开）
+  Future<bool> loadCompanionBubblesExpanded() async {
+    final settings = await loadCompanionSettings();
+    return settings['bubblesExpanded'] as bool? ?? true;
+  }
+
+  /// 保存陪伴页消息气泡区展开状态
+  Future<void> saveCompanionBubblesExpanded(bool expanded) async {
+    final settings = await loadCompanionSettings();
+    settings['bubblesExpanded'] = expanded;
+    await saveCompanionSettings(settings);
   }
 
   // 确保预设工具文件存在
@@ -238,7 +296,7 @@ class ToolStorageService {
 }
 
 class IsarStorageService {
-  static int _settingsId=1;
+  static final int _settingsId=1;
   static Isar? _isar;
   static bool _isInitializing = false;
   static Completer<Isar>? _dbCompleter;
@@ -268,18 +326,20 @@ class IsarStorageService {
 
   static Future<Isar> _initDb() async {
     final dir = await getApplicationDocumentsDirectory();
+    List<IsarGeneratedSchema> schemas = [
+      ChatSessionSchema, 
+      ChatMessageSchema, 
+      AppSettingsSchema, 
+      ApiConfigSchema, 
+      TosConfigSchema, 
+      LocationConfigSchema,
+      CharacterCardSchema,
+      NoteSchema,
+    ];
+    debugPrint('Isar database path: ${dir.path}');
     // 在这里添加isar的实体类
-    return await Isar.open(
-      [
-        ChatSessionSchema, 
-        ChatMessageSchema, 
-        AppSettingsSchema, 
-        ApiConfigSchema, 
-        TosConfigSchema, 
-        LocationConfigSchema,
-        CharacterCardSchema,
-        NoteSchema,
-      ],
+    return Isar.open(
+      schemas: schemas,
       directory: dir.path,
       inspector: kDebugMode,
     );
@@ -287,7 +347,7 @@ class IsarStorageService {
   
   static Future<void> closeDatabase() async {
     if (_isar != null && _isar!.isOpen) {
-      await _isar!.close();
+      _isar!.close();
     }
     _isar = null;
     _dbCompleter = null;
@@ -350,103 +410,116 @@ class IsarStorageService {
 
 
   /// 对话相关
-  // 添加加载会话的方法
+  // 加载会话
   static Future<List<ChatSession>> loadSessions() async {
     final isar = await database;
-    return await isar.chatSessions.where().findAll();
+    return isar.chatSessions.where().findAll();
   }
 
-  // 添加保存会话的方法
+  // 保存会话
   static Future<void> saveSessions(List<ChatSession> sessions) async {
     final isar = await database;
-    await isar.writeTxn(() async {
-      await isar.chatSessions.putAll(sessions);
+    isar.write((isar) {
+      for (var session in sessions) {
+        if(session.id==0){
+          session.id=isar.chatSessions.autoIncrement();
+        }
+      }
+      isar.chatSessions.putAll(sessions);
     });
   }
 
   static Future<ChatSession?> getSession(int sessionId) async {
     final isar = await database;
-    return await isar.chatSessions.get(sessionId);
+    return isar.chatSessions.get(sessionId);
   }
 
   // 保存单条消息，并自动更新对应会话的lastMsgContent和lastMsgTime
   static Future<void> saveMessage(ChatMessage msg) async {
     final isar = await database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
+      // 消息 id 为 0 时分配新ID，避免记录互相覆盖
+      if (msg.id == 0) {
+        msg.id = isar.chatMessages.autoIncrement();
+      }
       // 保存消息
-      await isar.chatMessages.put(msg);
+      isar.chatMessages.put(msg);
 
       // 查找并更新对应会话的最近消息内容和时间
-      final session = await isar.chatSessions.get(msg.sessionId!);
+      final session = isar.chatSessions.get(msg.sessionId!);
       if (session != null) {
         session.lastMsgContent = msg.content;
         session.lastMsgTime = msg.timestamp;
-        await isar.chatSessions.put(session);
+        isar.chatSessions.put(session);
       }
     });
   }
 
   static Future<void> updateSession(ChatSession session) async {
     final isar = await database;
-    await isar.writeTxn(() async {
-      await isar.chatSessions.put(session);
+    isar.write((isar) {
+      isar.chatSessions.put(session);
     });
   }
 
   static Future<void> deleteSession(int sessionId) async {
     final isar = await database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 先检查会话是否存在
-      final exists = await isar.chatSessions.get(sessionId) != null;
+      final exists = isar.chatSessions.get(sessionId) != null;
       if (!exists) return;
       
       // 删除关联消息
-      await isar.chatMessages
-          .filter()
+      isar.chatMessages
+          .where()
           .sessionIdEqualTo(sessionId)
           .deleteAll();
           
       // 删除会话
-      await isar.chatSessions.delete(sessionId);
+      isar.chatSessions.delete(sessionId);
     });
   }
 
   /// 更新单条消息实体
   static Future<void> updateMessage(ChatMessage msg) async {
     final isar = await database;
-    await isar.writeTxn(() async {
-      await isar.chatMessages.put(msg);
+    isar.write((isar) {
+      // 消息 id 为 0 时分配新ID，避免记录互相覆盖
+      if (msg.id == 0) {
+        msg.id = isar.chatMessages.autoIncrement();
+      }
+      isar.chatMessages.put(msg);
     });
   }
 
   /// 删除一个消息列表
   static Future<void> deleteMessagesList(List<ChatMessage> msgs) async {
     final isar = await database;
-    final ids = msgs.map((m) => m.isarId).whereType<int>().toList();
+    final ids = msgs.map((m) => m.id).whereType<int>().toList();
     if (ids.isEmpty) return;
-    await isar.writeTxn(() async {
-      await isar.chatMessages.deleteAll(ids);
+    isar.write((isar) {
+      isar.chatMessages.deleteAll(ids);
     });
   }
 
   static Future<void> deleteMessagesAfter(int sessionId, DateTime timestamp) async {
     final isar = await database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 删除指定会话中，时间戳晚于给定时间的所有消息
-      final messagesToDelete = await isar.chatMessages
-          .filter()
+      final messagesToDelete = isar.chatMessages
+          .where()
           .sessionIdEqualTo(sessionId)
           .timestampGreaterThan(timestamp)
           .findAll();
       
       // 批量删除消息
-      await isar.chatMessages.deleteAll(messagesToDelete.map((e) => e.isarId).toList());
+      isar.chatMessages.deleteAll(messagesToDelete.map((e) => e.id).toList());
       
       // 更新会话的最后消息信息
-      final session = await isar.chatSessions.get(sessionId);
+      final session = isar.chatSessions.get(sessionId);
       if (session != null) {
-        final lastMsg = await isar.chatMessages
-            .filter()
+        final lastMsg = isar.chatMessages
+            .where()
             .sessionIdEqualTo(sessionId)
             .sortByTimestampDesc()
             .findFirst();
@@ -454,15 +527,15 @@ class IsarStorageService {
         session.lastMsgContent = lastMsg?.content;
         session.lastMsgTime = lastMsg?.timestamp;
         
-        await isar.chatSessions.put(session);
+        isar.chatSessions.put(session);
       }
     });
   }
 
   static Future<List<ChatMessage>> getMessages(int sessionId) async {
     final isar = await database;
-    final messages = await isar.chatMessages
-        .filter()
+    final messages = isar.chatMessages
+        .where()
         .sessionIdEqualTo(sessionId)
         .findAll();
     return messages;
@@ -472,15 +545,16 @@ class IsarStorageService {
   // 读取所有API配置
   static Future<List<ApiConfig>> getApiConfigs() async {
     final isar = await database;
-    final configs = await isar.apiConfigs.where().findAll();
-    // 兼容老版本 data
+    final configs = isar.apiConfigs.where().findAll();
+    // 兼容老版本 data（仅聊天配置；TTS 的 modelName 是 API 模型名，不做改写）
     for (final cfg in configs) {
+      if (cfg.type == 'tts') continue;
       final normalized = ApiConfig.normalizeModelName(cfg.modelName);
       if (normalized != cfg.modelName) {
         // 如果数据库中存了旧名称，顺便更新
         cfg.modelName = normalized;
-        await isar.writeTxn(() async {
-          await isar.apiConfigs.put(cfg);
+        isar.write((isar) {
+          isar.apiConfigs.put(cfg);
         });
       }
     }
@@ -490,52 +564,51 @@ class IsarStorageService {
   // 添加API配置
   static Future<int> addApiConfig(ApiConfig config) async {
     final isar = await database;
-    int? newId;
-    await isar.writeTxn(() async {
-      // 保存新配置并获取ID
-      newId = await isar.apiConfigs.put(config);
-      config.id = newId!;
-      
+    int newId = 0;
+    isar.write((isar) {
+      // 先分配新ID再保存，避免以 id=0 保存导致记录互相覆盖
+      config.id = isar.apiConfigs.autoIncrement();
+      newId = config.id;
+      isar.apiConfigs.put(config);
+
       // 关联到AppSettings
-      var settings = await isar.appSettings.get(_settingsId);
+      var settings = isar.appSettings.get(_settingsId);
       settings ??= AppSettings()..id = _settingsId;
-      await settings.apiProviders.add(config);
-      await isar.appSettings.put(settings);
-      await settings.apiProviders.save();
+      settings.apiProviders.add(newId);
+      isar.appSettings.put(settings);
     });
-    return newId!;
+    return newId;
   }
 
   // 删除API配置
   static Future<void> deleteApiConfig(int id) async {
     final isar = await database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 从主设置中移除关联
-      final settings = await isar.appSettings.get(_settingsId);
+      final settings = isar.appSettings.get(_settingsId);
       if (settings != null) {
-        await settings.apiProviders.remove(id);
-        await settings.apiProviders.save();
+        settings.apiProviders.remove(id);
       }
       
       // 删除配置实体
-      await isar.apiConfigs.delete(id);
+      isar.apiConfigs.delete(id);
     });
   }
 
   static Future<void> updateApiConfig(ApiConfig config) async {
     final isar = await database;
-    await isar.writeTxn(() async {
-      await isar.apiConfigs.put(config);
+    isar.write((isar) {
+      isar.apiConfigs.put(config);
     });
   }
 
   // 将API配置设为默认
   static Future<void> setDefaultApiConfig(int id) async {
     final isar = await database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 重置所有默认状态
-      final defaultConfigs = await isar.apiConfigs
-          .filter()
+      final defaultConfigs = isar.apiConfigs
+          .where()
           .isDefaultEqualTo(true)
           .findAll();
       
@@ -543,13 +616,13 @@ class IsarStorageService {
         config.isDefault = false;
       }
       
-      await isar.apiConfigs.putAll(defaultConfigs);
+      isar.apiConfigs.putAll(defaultConfigs);
       
       // 设置当前为默认
-      final config = await isar.apiConfigs.get(id);
+      final config = isar.apiConfigs.get(id);
       if (config != null) {
         config.isDefault = true;
-        await isar.apiConfigs.put(config);
+        isar.apiConfigs.put(config);
       }
     });
   }
@@ -557,34 +630,34 @@ class IsarStorageService {
   // 根据ID获取API配置
   static Future<ApiConfig?> getApiConfigById(int id) async {
     final isar = await database;
-    final cfg = await isar.apiConfigs.get(id);
-    if (cfg != null) {
+    final cfg = isar.apiConfigs.get(id);
+    if (cfg != null && cfg.type != 'tts') {
       final normalized = ApiConfig.normalizeModelName(cfg.modelName);
       if (normalized != cfg.modelName) {
         cfg.modelName = normalized;
-        await isar.writeTxn(() async {
-          await isar.apiConfigs.put(cfg);
+        isar.write((isar) {
+          isar.apiConfigs.put(cfg);
         });
       }
     }
     return cfg;
   }
 
-  // 根据提供商名称获取API配置
+  // 根据提供商名称获取API配置（仅聊天类型）
   static Future<ApiConfig?> getApiConfig(String modelName) async {
     final isar = await database;
     // query with normalized value in case input is old name
     final normalizedInput = ApiConfig.normalizeModelName(modelName);
-    final cfg = await isar.apiConfigs
-        .filter()
+    final cfg = isar.apiConfigs
+        .where()
         .modelNameEqualTo(normalizedInput)
         .findFirst();
-    if (cfg != null) {
+    if (cfg != null && cfg.type != 'tts') {
       final normalized = ApiConfig.normalizeModelName(cfg.modelName);
       if (normalized != cfg.modelName) {
         cfg.modelName = normalized;
-        await isar.writeTxn(() async {
-          await isar.apiConfigs.put(cfg);
+        isar.write((isar) {
+          isar.apiConfigs.put(cfg);
         });
       }
     }
@@ -598,8 +671,8 @@ class IsarStorageService {
   }) async {
     final isar = await database;
     // 查询该会话的所有消息，按时间排序
-    final messages = await isar.chatMessages
-        .filter()
+    final messages = isar.chatMessages
+        .where()
         .sessionIdEqualTo(sessionId)
         .sortByTimestamp()
         .findAll();
@@ -617,8 +690,8 @@ class IsarStorageService {
   }) async {
     final isar = await database;
     // 查询该会话的所有消息，按时间排序
-    final messages = await isar.chatMessages
-        .filter()
+    final messages = isar.chatMessages
+        .where()
         .sessionIdEqualTo(sessionId)
         .sortByTimestamp()
         .findAll();
@@ -644,7 +717,7 @@ class IsarStorageService {
     await file.writeAsString(jsonString);
 
     // 可视化提示
-    if (context != null) {
+    if (context != null && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('聊天文件已保存至: ${file.path}')),
       );
@@ -664,9 +737,9 @@ class IsarStorageService {
       final isar = await IsarStorageService.database;
       
       // 创建新会话
-      final newSession = ChatSession(title: title);
-      await isar.writeTxn(() async {
-        await isar.chatSessions.put(newSession);
+      final newSession = ChatSession(id:isar.chatSessions.autoIncrement(),title: title);
+      isar.write((isar) {
+        isar.chatSessions.put(newSession);
       });
 
       // 导入消息
@@ -674,9 +747,10 @@ class IsarStorageService {
         final message = ChatMessage.fromJson(msgJson);
         message.sessionId = newSession.id; // 关联到新会话
         
-        await isar.writeTxn(() async {
-          await isar.chatMessages.put(message);
-          newSession.messages.add(message);
+        isar.write((isar) {
+          message.id = isar.chatMessages.autoIncrement(); // 分配新ID，避免 id=0 覆盖
+          isar.chatMessages.put(message);
+          newSession.messages.add(message.id);
         });
       }
 
@@ -686,13 +760,14 @@ class IsarStorageService {
         newSession.lastMsgContent = lastMsg['content'];
         newSession.lastMsgTime = DateTime.parse(lastMsg['timestamp']);
         
-        await isar.writeTxn(() async {
-          await isar.chatSessions.put(newSession);
+        isar.write((isar) {
+          isar.chatSessions.put(newSession);
         });
       }
 
       return newSession;
     } catch (e) {
+      if (!context.mounted) return null;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('导入失败: $e')),
       );
@@ -716,6 +791,7 @@ class IsarStorageService {
       // 读取文件内容
       final file = File(result.files.single.path!);
       final jsonString = await file.readAsString();
+      if (!context.mounted) return;
       
       // 让用户输入会话标题
       final controller = TextEditingController();
@@ -746,6 +822,7 @@ class IsarStorageService {
       );
       
       if (title == null || title.isEmpty) return;
+      if (!context.mounted) return;
       
       // 导入会话
       final newSession = await _importSessionFromJson(
@@ -756,11 +833,13 @@ class IsarStorageService {
       
       if (newSession != null) {
         onSessionImported(newSession);
+        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('导入成功!')),
         );
       }
     } catch (e) {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('导入失败: $e')),
       );
@@ -797,7 +876,7 @@ class IsarStorageService {
     await file.writeAsString(jsonString);
 
     // 可视化提示
-    if (context != null) {
+    if (context != null && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('角色卡已保存至: ${file.path}')),
       );
@@ -814,6 +893,8 @@ class IsarStorageService {
     try {
       final Map<String, dynamic> jsonData = jsonDecode(jsonString);
       final characterCard = CharacterCard.fromJson(jsonData);
+      final isar = await IsarStorageService.database;
+      characterCard.id = isar.characterCards.autoIncrement(); // 设置新ID
       
       // 检查角色名称是否已存在
       final bool nameExists = await IsarStorageService.isCharacterNameExists(
@@ -821,6 +902,7 @@ class IsarStorageService {
       );
       
       if (nameExists) {
+        if (!context.mounted) return null;
         // 询问用户如何处理重名问题
         final result = await showDialog<ImportCharacterAction>(
           context: context,
@@ -852,6 +934,7 @@ class IsarStorageService {
             break;
             
           case ImportCharacterAction.rename:
+            if (!context.mounted) return null;
             final newName = await _showRenameDialog(context, characterCard.name);
             if (newName == null || newName.isEmpty) return null;
             characterCard.name = newName;
@@ -862,12 +945,12 @@ class IsarStorageService {
             return null;
         }
       }
-      
       // 保存角色卡
-      final savedCard = await IsarStorageService.saveCharacterCard(characterCard);
-      return savedCard;
+      await IsarStorageService.saveCharacterCard(characterCard);
+      return characterCard;
       
     } catch (e) {
+      if (!context.mounted) return null;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('导入失败: $e')),
       );
@@ -891,6 +974,7 @@ class IsarStorageService {
       // 读取文件内容
       final file = File(result.files.single.path!);
       final jsonString = await file.readAsString();
+      if (!context.mounted) return;
       
       // 导入角色卡
       final newCard = await _importCharacterFromJson(
@@ -900,11 +984,13 @@ class IsarStorageService {
       
       if (newCard != null) {
         onCardImported(newCard);
+        if (!context.mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('"${newCard.name}"导入成功!')),
         );
       }
     } catch (e) {
+      if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('导入失败: $e')),
       );
@@ -914,26 +1000,27 @@ class IsarStorageService {
   // 覆盖指定会话的所有消息
   static Future<void> replaceSessionMessages(int sessionId, List<ChatMessage> newMessages) async {
     final isar = await database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 删除原有消息
-      await isar.chatMessages
-          .filter()
+      isar.chatMessages
+          .where()
           .sessionIdEqualTo(sessionId)
           .deleteAll();
 
       // 插入新消息
       for (final msg in newMessages) {
+        msg.id = isar.chatMessages.autoIncrement(); // 设置新ID
         msg.sessionId = sessionId;
-        await isar.chatMessages.put(msg);
+        isar.chatMessages.put(msg);
       }
 
       // 更新会话最后一条消息内容和时间
       if (newMessages.isNotEmpty) {
-        final session = await isar.chatSessions.get(sessionId);
+        final session = isar.chatSessions.get(sessionId);
         if (session != null) {
           session.lastMsgContent = newMessages.last.content;
           session.lastMsgTime = newMessages.last.timestamp;
-          await isar.chatSessions.put(session);
+          isar.chatSessions.put(session);
         }
       }
     });
@@ -988,8 +1075,7 @@ class IsarStorageService {
     await cardFile.writeAsString(cardJson);
 
     // 2. 保存session为json
-    await card.session.load();
-    final session = card.session.value;
+    final session = await getSession(card.session);
     if (session == null) {
       throw Exception('角色卡未关联会话');
     }
@@ -999,8 +1085,8 @@ class IsarStorageService {
 
     // 3. 保存该session下所有消息为json
     final isar = await database;
-    final messages = await isar.chatMessages
-        .filter()
+    final messages = isar.chatMessages
+        .where()
         .sessionIdEqualTo(session.id)
         .sortByTimestamp()
         .findAll();
@@ -1015,7 +1101,7 @@ class IsarStorageService {
     await TosService.uploadFile(messagesFile.path, 'character/messages_$character.json');
 
     // 可视化提示
-    if (context != null) {
+    if (context != null && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('角色卡已上传')),
       );
@@ -1056,36 +1142,37 @@ class IsarStorageService {
 
       // 更新角色信息
       final isar = await database;
-      await isar.writeTxn(() async {
-        final currentCard = await IsarStorageService.searchCharacterCard(character);
+      isar.write((isar) {
+        // 事务内必须使用同步查询（writeAsync 回调不支持 await）
+        final currentCard = isar.characterCards
+            .where()
+            .nameContains(character, caseSensitive: false)
+            .findFirst();
         if(currentCard != null) {
           newCard.id = currentCard.id;
         }
-        await isar.characterCards.put(newCard);
+        isar.characterCards.put(newCard);
         // 更新 session 信息
-        await newCard.session.load();
-        if (newCard.session.value != null) {
-          newSession.id=newCard.session.value!.id;
-        } 
-        newCard.session.value = newSession;
-        final sessionId = newCard.session.value!.id;
+        newSession.id = isar.chatSessions.autoIncrement(); // 设置新ID
+        newCard.session = newSession.id;
+        final sessionId = newCard.session;
 
         // 更新 message 信息
-        await isar.chatMessages.filter().sessionIdEqualTo(sessionId).deleteAll();
+        isar.chatMessages.where().sessionIdEqualTo(sessionId).deleteAll();
         for (final msg in newMessages) {
+          msg.id = isar.chatMessages.autoIncrement(); // 设置新ID
           msg.sessionId = sessionId;
-          await isar.chatMessages.put(msg);
+          isar.chatMessages.put(msg);
         }
 
         // 更新会话最后消息
         if (newMessages.isNotEmpty) {
-          newCard.session.value!.lastMsgContent = newMessages.last.content;
-          newCard.session.value!.lastMsgTime = newMessages.last.timestamp;
+          newSession.lastMsgContent = newMessages.last.content;
+          newSession.lastMsgTime = newMessages.last.timestamp;
         }
 
-        await isar.characterCards.put(newCard); 
-        await isar.chatSessions.put(newCard.session.value!);
-        await newCard.session.save(); 
+        isar.characterCards.put(newCard); 
+        isar.chatSessions.put(newSession);
       });
       // 可视化提示
       if (context != null && context.mounted) {
@@ -1103,26 +1190,110 @@ class IsarStorageService {
     }
   }
 
+  // ==================== 笔记云端同步 ====================
+
+  /// 清洗文件名中的非法字符（Windows 文件系统 / 云对象key 通用）
+  static String _sanitizeFileName(String name) {
+    return name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
+  }
+
+  /// 导出所有笔记为独立 JSON 文件并上传至云端 notes/ 文件夹
+  /// 每个笔记对应一个文件，文件名为笔记名
+  static Future<void> uploadNotesToCloud({BuildContext? context}) async {
+    final notes = await getAllNotes();
+    if (notes.isEmpty) {
+      throw Exception('没有笔记可上传');
+    }
+
+    final tempDir = await getTemporaryDirectory();
+    int uploaded = 0;
+    for (final note in notes) {
+      // 1. 保存笔记为json到临时目录
+      final noteJson = const JsonEncoder.withIndent('  ').convert(note.toJson());
+      final safeName = _sanitizeFileName(note.name);
+      final tempFile = File('${tempDir.path}/$safeName.json');
+      await tempFile.writeAsString(noteJson);
+
+      // 2. 上传到云端 notes/ 文件夹，文件名为笔记名
+      await TosService.uploadFile(tempFile.path, 'notes/$safeName.json');
+      uploaded++;
+    }
+
+    // 可视化提示
+    if (context != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('已上传 $uploaded 个笔记到云端')),
+      );
+    }
+  }
+
+  /// 从云端 notes/ 文件夹下载全部笔记
+  /// 本地已存在同名笔记时以云端版本覆盖，否则新建
+  static Future<void> downloadNotesFromCloud({BuildContext? context}) async {
+    // 1. 列出云端 notes/ 文件夹下的所有文件
+    final keys = await TosService.listFiles('notes/');
+    if (keys.isEmpty) {
+      throw Exception('云端没有笔记');
+    }
+
+    int imported = 0;
+    int failed = 0;
+    for (final key in keys) {
+      try {
+        // 2. 生成预签名URL并下载
+        final url = await TosService.generateUrl(key);
+        final response = await http.get(Uri.parse(url));
+        if (response.statusCode != 200) {
+          failed++;
+          continue;
+        }
+
+        // 3. 解析JSON（使用UTF-8解码，避免中文乱码）
+        final json = jsonDecode(utf8.decode(response.bodyBytes));
+        final note = Note.fromJson(json as Map<String, dynamic>);
+
+        // 4. 同名覆盖本地，否则新建（忽略云端id，本地重新分配）
+        final existing = await getNoteByName(note.name);
+        note.id = existing != null ? existing.id : 0;
+        await saveNote(note);
+        imported++;
+      } catch (e) {
+        failed++;
+      }
+    }
+
+    // 可视化提示
+    if (context != null && context.mounted) {
+      final msg = failed > 0
+          ? '下载完成：导入 $imported 个笔记，$failed 个失败'
+          : '已下载 $imported 个笔记';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg)),
+      );
+    }
+  }
+
   // TOS管理
   // 读取TosConfig（返回第一个配置，或null）
   static Future<TosConfig?> getTosConfig() async {
     final isar = await database;
-    return await isar.tosConfigs.where().findFirst();
+    return isar.tosConfigs.where().findFirst();
   }
 
   // 保存或更新TosConfig（如已存在则更新，否则新建）
   static Future<void> saveTosConfig(TosConfig config) async {
     final isar = await database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 检查是否已有TosConfig
-      final existing = await isar.tosConfigs.where().findFirst();
+      final existing = isar.tosConfigs.where().findFirst();
       if (existing != null) {
         existing.ak = config.ak;
         existing.sk = config.sk;
         existing.bucket = config.bucket;
-        await isar.tosConfigs.put(existing);
+        isar.tosConfigs.put(existing);
       } else {
-        await isar.tosConfigs.put(config);
+        config.id = isar.tosConfigs.autoIncrement(); // 设置新ID
+        isar.tosConfigs.put(config);
       }
     });
   }
@@ -1130,10 +1301,10 @@ class IsarStorageService {
   // 删除TosConfig
   static Future<void> deleteTosConfig() async {
     final isar = await database;
-    await isar.writeTxn(() async {
-      final existing = await isar.tosConfigs.where().findFirst();
+    isar.write((isar) {
+      final existing = isar.tosConfigs.where().findFirst();
       if (existing != null) {
-        await isar.tosConfigs.delete(existing.id);
+        isar.tosConfigs.delete(existing.id);
       }
     });
   }
@@ -1141,29 +1312,30 @@ class IsarStorageService {
   /// 地图api管理
   static Future<LocationConfig?> getLocationConfig() async {
     final isar = await database;
-    return await isar.locationConfigs.where().findFirst();
+    return isar.locationConfigs.where().findFirst();
   }
 
   static Future<void> saveLocationConfig(LocationConfig config) async {
     final isar = await database;
-    await isar.writeTxn(() async {
-      // 检查是否已有TosConfig
-      final existing = await isar.locationConfigs.where().findFirst();
+    isar.write((isar) {
+      // 检查是否已有LocationConfig
+      final existing = isar.locationConfigs.where().findFirst();
       if (existing != null) {
         existing.key = config.key;
-        await isar.locationConfigs.put(existing);
+        isar.locationConfigs.put(existing);
       } else {
-        await isar.locationConfigs.put(config);
+        config.id = isar.locationConfigs.autoIncrement(); // 设置新ID
+        isar.locationConfigs.put(config);
       }
     });
   }
 
-  static Future<void> deletelocationConfig() async {
+  static Future<void> deleteLocationConfig() async {
     final isar = await database;
-    await isar.writeTxn(() async {
-      final existing = await isar.locationConfigs.where().findFirst();
+    isar.write((isar) {
+      final existing = isar.locationConfigs.where().findFirst();
       if (existing != null) {
-        await isar.locationConfigs.delete(existing.id);
+        isar.locationConfigs.delete(existing.id);
       }
     });
   }
@@ -1172,69 +1344,68 @@ class IsarStorageService {
   // 获取所有角色卡
   static Future<List<CharacterCard>> getAllCharacterCards() async {
     final isar = await database;
-    final cards = await isar.characterCards.where().findAll();
+    final cards = isar.characterCards.where().findAll();
     // 预加载每个角色卡的 session 属性
-    for (final card in cards) {
-      await card.session.load();
-    }
+    // for (final card in cards) {
+    //   await card.session.load();
+    // }
     return cards;
   }
 
   // 按ID获取角色卡
-  static Future<CharacterCard?> getCharacterCardById(Id id) async {
+  static Future<CharacterCard?> getCharacterCardById(int id) async {
     final isar = await database;
-    final card = await isar.characterCards.get(id);
-    if(card!=null)  {await card.session.load();}
+    final card = isar.characterCards.get(id);
+    // if(card!=null)  {card.session.load();}
     return card;
   }
 
   // 获取角色头像
-  static Future<String?> getCharacterAvatarById(Id characterCardId) async {
+  static Future<String?> getCharacterAvatarById(int characterCardId) async {
     final isar = await database;
-    final card = await isar.characterCards.get(characterCardId);
+    final card = isar.characterCards.get(characterCardId);
     return card?.avatar;
   }
 
   // 删除角色卡
-  static Future<void> deleteCharacterCard(Id id) async {
+  static Future<void> deleteCharacterCard(int id) async {
     final isar = await database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 先检查会话是否存在
-      final card = await isar.characterCards.get(id);
-      if (card==null) return;
-      await card.session.load();  // 显示加载，避免隐性事务嵌套
-      final session = card.session.value;
+      final card = isar.characterCards.get(id);
+      if (card == null) return;
+      final session = isar.chatSessions.get(card.session);
       // 删除关联消息
       if (session != null) {
-        await isar.chatMessages
-            .filter()
+        isar.chatMessages
+            .where()
             .sessionIdEqualTo(session.id)
             .deleteAll();
-        await isar.chatSessions.delete(session.id);
+        isar.chatSessions.delete(session.id);
       }
-      await isar.characterCards.delete(id);
+      isar.characterCards.delete(id);
     });
   }
 
   // 搜索角色卡（按名称）
   static Future<CharacterCard?> searchCharacterCard(String keyword) async {
     final isar = await database;
-    final card = await isar.characterCards
-        .filter()
+    final card =  isar.characterCards
+        .where()
         .nameContains(keyword, caseSensitive: false)
         .findFirst();
-    if(card!=null)  {await card.session.load();}
+    // if(card!=null)  {await card.session.load();}
     return card;
   }
 
   // 检查角色名称是否已存在
-  static Future<bool> isCharacterNameExists(String name, {Id? excludeId}) async {
+  static Future<bool> isCharacterNameExists(String name, {int? excludeId}) async {
     final isar = await database;
     final query = isar.characterCards
         .where()
         .nameEqualTo(name);
     
-    final existing = await query.findAll();
+    final existing = query.findAll();
     
     if (excludeId != null) {
       return existing.any((card) => card.id != excludeId);
@@ -1242,77 +1413,78 @@ class IsarStorageService {
     return existing.isNotEmpty;
   }
 
-  static Future<CharacterCard> saveCharacterCard(CharacterCard card) async {
+  static Future<void> saveCharacterCard(CharacterCard card) async {
     final isar = await database;
-    return await isar.writeTxn(() async {
-      // 1. 检查角色名唯一性
-      if (await isCharacterNameExists(card.name, excludeId: card.id)) {
+    isar.write((isar) {
+      // 检查角色名唯一性（事务内使用同步查询，不支持 await）
+      final existingCards = isar.characterCards
+          .where()
+          .nameEqualTo(card.name)
+          .findAll();
+      final nameTaken = existingCards.any((c) => c.id != card.id);
+      if (nameTaken) {
         throw Exception('角色名称已存在');
       }
 
-      // 2. 保存/更新角色卡
-      final id = await isar.characterCards.put(card);
-      card.id = id;
-
-      await card.session.load();  // 显示加载，避免隐性事务嵌套
-      // 3. 检查是否新建卡片
-      final isNewCard = card.session.value==null;
+      // 检查是否新建卡片
+      final isNewCard = card.session == 0;
+      
       if (isNewCard) {
         // 创建新会话
         ChatSession session = ChatSession(
+          id: isar.chatSessions.autoIncrement(),
           title: card.name,
           character: card.name,
           systemPrompt: '',
           isCharacterSession: true,
         );
-        await isar.chatSessions.put(session);
-        card.session.value=session;
-        card.session.save();
+        isar.chatSessions.put(session);
+        card.id = isar.characterCards.autoIncrement();
+        card.session = session.id;
       } 
-
-      return card;
+      // 保存/更新角色卡
+      isar.characterCards.put(card);
     });
   }
 
   /// AI笔记管理
   static Future<List<Note>> getAllNotes() async {
     final isar = await database;
-    final allNote = await isar.notes.where().findAll();
+    final allNote = isar.notes.where().findAll();
     return allNote;
   }
 
-  static Future<Note?> getNote(Id id) async {
+  static Future<Note?> getNote(int id) async {
     final isar = await database;
-    final note = await isar.notes.get(id);
+    final note = isar.notes.get(id);
     return note;
   }
 
-
-  static Future<void> deleteNote(Id id) async {
+  static Future<void> deleteNote(int id) async {
     final isar = await database;
-    await isar.writeTxn(() async {
-      final note = await isar.notes.get(id);
+    isar.write((isar) {
+      final note = isar.notes.get(id);
       if (note==null) return;
-      await isar.notes.delete(id);
+      isar.notes.delete(id);
     });
   }
 
   static Future<Note?> getNoteByName(String name) async {
     final isar = await database;
-    final note = await isar.notes
-        .filter()
+    final note = isar.notes
+        .where()
         .nameEqualTo(name, caseSensitive: false)
         .findFirst();
     return note;
   }
 
-  static Future<bool> isNoteNameExists(String name, {Id? excludeId}) async {
+  static Future<bool> isNoteNameExists(String name, {int? excludeId}) async {
     final isar = await database;
     final query = isar.notes
         .where()
         .nameEqualTo(name);
     
-    final existing = await query.findAll();
+    final existing = query.findAll();
     
     if (excludeId != null) {
       return existing.any((note) => note.id != excludeId);
@@ -1320,19 +1492,18 @@ class IsarStorageService {
     return existing.isNotEmpty;
   }
 
-  static Future<Note> saveNote(Note note) async {
+  static Future<void> saveNote(Note note) async {
     final isar = await database;
-    return await isar.writeTxn(() async {
-      // 1. 检查笔记名唯一性
-      if (await isNoteNameExists(note.name, excludeId: note.id)) {
-        throw Exception('笔记名称已存在');
+    isar.write((isar) {
+      // // 1. 检查笔记名唯一性
+      // if (await isNoteNameExists(note.name, excludeId: note.id)) {
+      //   throw Exception('笔记名称已存在');
+      // }
+      if (note.id == 0) {
+        note.id = isar.notes.autoIncrement();
       }
-
       // 2. 保存/更新笔记
-      final id = await isar.notes.put(note);
-      note.id = id;
-
-      return note;
+      isar.notes.put(note);
     });
   }
 }

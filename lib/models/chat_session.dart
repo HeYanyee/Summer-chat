@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_plus/isar_plus.dart';
 import 'chat_message.dart';
 import 'character_card.dart';
 import '../services/storage_service.dart';
@@ -7,9 +7,9 @@ part 'chat_session.g.dart';
 
 @collection
 class ChatSession {
-  Id id = Isar.autoIncrement;
+  int id;
   late String title;
-  final messages = IsarLinks<ChatMessage>();
+  final List<int> messages = [];
   late String systemPrompt;
   late bool enabledTools;
   bool isCharacterSession;
@@ -36,6 +36,7 @@ class ChatSession {
 
   // 构造函数设置默认值
   ChatSession({
+    this.id = 0,
     this.title = "新对话",
     this.lastMsgContent,
     this.lastMsgTime,
@@ -57,13 +58,13 @@ class ChatSession {
   
   Future<void> updateLastMessage(ChatMessage lastMsg) async {
     final isar = await IsarStorageService.database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 每次都重新获取 session 实例，避免 link moved
-      final fresh = await isar.chatSessions.get(id);
+      final fresh = isar.chatSessions.get(id);
       if (fresh != null) {
         fresh.lastMsgContent = lastMsg.content;
         fresh.lastMsgTime = lastMsg.timestamp;
-        await isar.chatSessions.put(fresh);
+        isar.chatSessions.put(fresh);
       }
     });
   }
@@ -71,26 +72,27 @@ class ChatSession {
   Future<void> deleteMessagesAfter(ChatMessage targetMessage) async {
     final isar = await IsarStorageService.database;
     
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 1. 查询需要删除的消息
-      final messagesToDelete = await isar.chatMessages
-          .filter()
+      final temp = isar.chatMessages
+          .where()
           .sessionIdEqualTo(targetMessage.sessionId)
           .timestampGreaterThan(targetMessage.timestamp)
           .findAll();
-
+      // 取出temp中的消息ID列表
+      final messagesToDelete = temp.map((e) => e.id).toList();
       // 2. 从链接中移除这些消息
-      messages.removeAll(messagesToDelete);
+      messages.removeWhere((id) => messagesToDelete.contains(id));
       
       // 3. 批量删除消息
-      await isar.chatMessages.deleteAll(messagesToDelete.map((e) => e.isarId).toList());
+      isar.chatMessages.deleteAll(messagesToDelete);
 
       // 4. 更新会话的最后消息信息
-      final session = await isar.chatSessions.get(id);
+      final session = isar.chatSessions.get(id);
       if (session != null) {
         // 获取当前会话中最后一条消息
-        final lastMsg = await isar.chatMessages
-            .filter()
+        final lastMsg = isar.chatMessages
+            .where()
             .sessionIdEqualTo(id)
             .sortByTimestampDesc()
             .findFirst();
@@ -100,7 +102,7 @@ class ChatSession {
         session.lastMsgTime = lastMsg?.timestamp;
         
         // 使用 put() 方法保存会话更新
-        await isar.chatSessions.put(session);
+        isar.chatSessions.put(session);
       }
     });
   }
@@ -120,7 +122,7 @@ class ChatSession {
     bool? includeThinking,
   }) async {
     final isar = await IsarStorageService.database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
     if (character != null) this.character = character;
     if (systemPrompt != null) this.systemPrompt = systemPrompt;
     if (apiSource != null) this.apiSource = apiSource;
@@ -131,15 +133,15 @@ class ChatSession {
     if (presencePenalty != null) this.presencePenalty = presencePenalty;
     if (streamResponse != null) this.streamResponse = streamResponse;
     if (maxTokens != null) this.maxTokens = maxTokens;
-    if (enableTools != null) this.enabledTools = enableTools;
+    if (enableTools != null) enabledTools = enableTools;
     if (includeThinking != null) this.includeThinking = includeThinking;
-    await isar.chatSessions.put(this);
+    isar.chatSessions.put(this);
     });
   }
 
   Future<void> updateFromJson(Map<String, dynamic> json) async {
     final isar = await IsarStorageService.database;
-    await isar.writeTxn(() async {
+    isar.write((isar) {
       // 更新基本字段
       if (json.containsKey('title')) title = json['title'] as String;
       if (json.containsKey('systemPrompt')) systemPrompt = json['systemPrompt'] as String;
@@ -170,7 +172,7 @@ class ChatSession {
       if (json.containsKey('includeThinking')) includeThinking = json['includeThinking'] as bool;
       
       // 保存更新到数据库
-      await isar.chatSessions.put(this);
+      isar.chatSessions.put(this);
     });
   }
 
@@ -218,7 +220,7 @@ class ChatSession {
       enabledTools: json['enabledToolIds'] as bool? ?? false,
       includeThinking: json['includeThinking'] as bool? ?? false,
     )
-      ..id = json['id'] as int? ?? Isar.autoIncrement
+      ..id = json['id'] as int? ?? 0
       ..catchingId = json['catchingId'] as int?;
   }
 
@@ -255,12 +257,13 @@ class ChatSession {
     presencePenalty: presencePenalty ?? this.presencePenalty,
     streamResponse: streamResponse ?? this.streamResponse,
     maxTokens: maxTokens ?? this.maxTokens,
-    isCharacterSession: this.isCharacterSession,
-    enabledTools: enabledToolIds ?? this.enabledTools,
+    isCharacterSession: isCharacterSession,
+    enabledTools: enabledToolIds ?? enabledTools,
     includeThinking: includeThinking ?? this.includeThinking,
   )..id = id; // 保留原始 ID
   return newSession;
 }
 }
+
 
 

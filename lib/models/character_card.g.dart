@@ -3,1219 +3,610 @@
 part of 'character_card.dart';
 
 // **************************************************************************
-// IsarCollectionGenerator
+// _IsarCollectionGenerator
 // **************************************************************************
 
 // coverage:ignore-file
-// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+// ignore_for_file: duplicate_ignore, invalid_use_of_protected_member, lines_longer_than_80_chars, constant_identifier_names, avoid_js_rounded_ints, no_leading_underscores_for_local_identifiers, require_trailing_commas, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_in_if_null_operators, library_private_types_in_public_api, prefer_const_constructors
+// ignore_for_file: type=lint
 
 extension GetCharacterCardCollection on Isar {
-  IsarCollection<CharacterCard> get characterCards => this.collection();
+  IsarCollection<int, CharacterCard> get characterCards => this.collection();
 }
 
-const CharacterCardSchema = CollectionSchema(
-  name: r'CharacterCard',
-  id: 1189056141123660726,
-  properties: {
-    r'autoReadReply': PropertySchema(
-      id: 0,
-      name: r'autoReadReply',
-      type: IsarType.bool,
-    ),
-    r'avatar': PropertySchema(
-      id: 1,
-      name: r'avatar',
-      type: IsarType.string,
-    ),
-    r'description': PropertySchema(
-      id: 2,
-      name: r'description',
-      type: IsarType.string,
-    ),
-    r'hideReasoningBubbles': PropertySchema(
-      id: 3,
-      name: r'hideReasoningBubbles',
-      type: IsarType.bool,
-    ),
-    r'lastRefreshTime': PropertySchema(
-      id: 4,
-      name: r'lastRefreshTime',
-      type: IsarType.dateTime,
-    ),
-    r'longMemory': PropertySchema(
-      id: 5,
-      name: r'longMemory',
-      type: IsarType.string,
-    ),
-    r'longMemoryHistory': PropertySchema(
-      id: 6,
-      name: r'longMemoryHistory',
-      type: IsarType.stringList,
-    ),
-    r'name': PropertySchema(
-      id: 7,
-      name: r'name',
-      type: IsarType.string,
-    ),
-    r'refreshCount': PropertySchema(
-      id: 8,
-      name: r'refreshCount',
-      type: IsarType.long,
-    ),
-    r'refreshThreshold': PropertySchema(
-      id: 9,
-      name: r'refreshThreshold',
-      type: IsarType.long,
-    ),
-    r'shortDescription': PropertySchema(
-      id: 10,
-      name: r'shortDescription',
-      type: IsarType.string,
-    ),
-    r'shortMemory': PropertySchema(
-      id: 11,
-      name: r'shortMemory',
-      type: IsarType.string,
-    ),
-    r'shortMemoryHistory': PropertySchema(
-      id: 12,
-      name: r'shortMemoryHistory',
-      type: IsarType.stringList,
-    )
-  },
-  estimateSize: _characterCardEstimateSize,
-  serialize: _characterCardSerialize,
-  deserialize: _characterCardDeserialize,
-  deserializeProp: _characterCardDeserializeProp,
-  idName: r'id',
-  indexes: {
-    r'name': IndexSchema(
-      id: 879695947855722453,
-      name: r'name',
-      unique: false,
-      replace: false,
-      properties: [
-        IndexPropertySchema(
-          name: r'name',
-          type: IndexType.hash,
-          caseSensitive: true,
-        )
-      ],
-    )
-  },
-  links: {
-    r'session': LinkSchema(
-      id: -8773026280297309100,
-      name: r'session',
-      target: r'ChatSession',
-      single: true,
-    )
-  },
-  embeddedSchemas: {},
-  getId: _characterCardGetId,
-  getLinks: _characterCardGetLinks,
-  attach: _characterCardAttach,
-  version: '3.1.0+1',
+final CharacterCardSchema = IsarGeneratedSchema(
+  schema: IsarSchema(
+    name: 'CharacterCard',
+    idName: 'id',
+    embedded: false,
+    properties: [
+      IsarPropertySchema(name: 'name', type: IsarType.string),
+      IsarPropertySchema(name: 'description', type: IsarType.string),
+      IsarPropertySchema(name: 'longMemory', type: IsarType.string),
+      IsarPropertySchema(name: 'shortMemory', type: IsarType.string),
+      IsarPropertySchema(name: 'longMemoryHistory', type: IsarType.stringList),
+      IsarPropertySchema(name: 'shortMemoryHistory', type: IsarType.stringList),
+      IsarPropertySchema(name: 'avatar', type: IsarType.string),
+      IsarPropertySchema(name: 'shortDescription', type: IsarType.string),
+      IsarPropertySchema(name: 'refreshCount', type: IsarType.long),
+      IsarPropertySchema(name: 'lastRefreshTime', type: IsarType.dateTime),
+      IsarPropertySchema(name: 'refreshThreshold', type: IsarType.long),
+      IsarPropertySchema(name: 'hideReasoningBubbles', type: IsarType.bool),
+      IsarPropertySchema(name: 'autoReadReply', type: IsarType.bool),
+      IsarPropertySchema(name: 'session', type: IsarType.long),
+    ],
+    indexes: [
+      IsarIndexSchema(
+        name: 'name',
+        properties: ["name"],
+        unique: false,
+        hash: false,
+      ),
+    ],
+  ),
+  converter: IsarObjectConverter<int, CharacterCard>(
+    serialize: serializeCharacterCard,
+    deserialize: deserializeCharacterCard,
+    deserializeProperty: deserializeCharacterCardProp,
+  ),
+  getEmbeddedSchemas: () => [],
 );
 
-int _characterCardEstimateSize(
-  CharacterCard object,
-  List<int> offsets,
-  Map<Type, List<int>> allOffsets,
-) {
-  var bytesCount = offsets.last;
+@isarProtected
+int serializeCharacterCard(IsarWriter writer, CharacterCard object) {
+  IsarCore.writeString(writer, 1, object.name);
+  IsarCore.writeString(writer, 2, object.description);
+  IsarCore.writeString(writer, 3, object.longMemory);
+  IsarCore.writeString(writer, 4, object.shortMemory);
+  {
+    final list = object.longMemoryHistory;
+    final listWriter = IsarCore.beginList(writer, 5, list.length);
+    for (var i = 0; i < list.length; i++) {
+      IsarCore.writeString(listWriter, i, list[i]);
+    }
+    IsarCore.endList(writer, listWriter);
+  }
+  {
+    final list = object.shortMemoryHistory;
+    final listWriter = IsarCore.beginList(writer, 6, list.length);
+    for (var i = 0; i < list.length; i++) {
+      IsarCore.writeString(listWriter, i, list[i]);
+    }
+    IsarCore.endList(writer, listWriter);
+  }
   {
     final value = object.avatar;
-    if (value != null) {
-      bytesCount += 3 + value.length * 3;
+    if (value == null) {
+      IsarCore.writeNull(writer, 7);
+    } else {
+      IsarCore.writeString(writer, 7, value);
     }
   }
-  bytesCount += 3 + object.description.length * 3;
-  bytesCount += 3 + object.longMemory.length * 3;
-  bytesCount += 3 + object.longMemoryHistory.length * 3;
-  {
-    for (var i = 0; i < object.longMemoryHistory.length; i++) {
-      final value = object.longMemoryHistory[i];
-      bytesCount += value.length * 3;
-    }
-  }
-  bytesCount += 3 + object.name.length * 3;
   {
     final value = object.shortDescription;
-    if (value != null) {
-      bytesCount += 3 + value.length * 3;
+    if (value == null) {
+      IsarCore.writeNull(writer, 8);
+    } else {
+      IsarCore.writeString(writer, 8, value);
     }
   }
-  bytesCount += 3 + object.shortMemory.length * 3;
-  bytesCount += 3 + object.shortMemoryHistory.length * 3;
+  IsarCore.writeLong(writer, 9, object.refreshCount ?? -9223372036854775808);
+  IsarCore.writeLong(
+    writer,
+    10,
+    object.lastRefreshTime?.toUtc().microsecondsSinceEpoch ??
+        -9223372036854775808,
+  );
+  IsarCore.writeLong(
+    writer,
+    11,
+    object.refreshThreshold ?? -9223372036854775808,
+  );
   {
-    for (var i = 0; i < object.shortMemoryHistory.length; i++) {
-      final value = object.shortMemoryHistory[i];
-      bytesCount += value.length * 3;
+    final value = object.hideReasoningBubbles;
+    if (value == null) {
+      IsarCore.writeNull(writer, 12);
+    } else {
+      IsarCore.writeBool(writer, 12, value: value);
     }
   }
-  return bytesCount;
-}
-
-void _characterCardSerialize(
-  CharacterCard object,
-  IsarWriter writer,
-  List<int> offsets,
-  Map<Type, List<int>> allOffsets,
-) {
-  writer.writeBool(offsets[0], object.autoReadReply);
-  writer.writeString(offsets[1], object.avatar);
-  writer.writeString(offsets[2], object.description);
-  writer.writeBool(offsets[3], object.hideReasoningBubbles);
-  writer.writeDateTime(offsets[4], object.lastRefreshTime);
-  writer.writeString(offsets[5], object.longMemory);
-  writer.writeStringList(offsets[6], object.longMemoryHistory);
-  writer.writeString(offsets[7], object.name);
-  writer.writeLong(offsets[8], object.refreshCount);
-  writer.writeLong(offsets[9], object.refreshThreshold);
-  writer.writeString(offsets[10], object.shortDescription);
-  writer.writeString(offsets[11], object.shortMemory);
-  writer.writeStringList(offsets[12], object.shortMemoryHistory);
-}
-
-CharacterCard _characterCardDeserialize(
-  Id id,
-  IsarReader reader,
-  List<int> offsets,
-  Map<Type, List<int>> allOffsets,
-) {
-  final object = CharacterCard();
-  object.autoReadReply = reader.readBoolOrNull(offsets[0]);
-  object.avatar = reader.readStringOrNull(offsets[1]);
-  object.description = reader.readString(offsets[2]);
-  object.hideReasoningBubbles = reader.readBoolOrNull(offsets[3]);
-  object.id = id;
-  object.lastRefreshTime = reader.readDateTimeOrNull(offsets[4]);
-  object.longMemory = reader.readString(offsets[5]);
-  object.longMemoryHistory = reader.readStringList(offsets[6]) ?? [];
-  object.name = reader.readString(offsets[7]);
-  object.refreshCount = reader.readLongOrNull(offsets[8]);
-  object.refreshThreshold = reader.readLongOrNull(offsets[9]);
-  object.shortDescription = reader.readStringOrNull(offsets[10]);
-  object.shortMemory = reader.readString(offsets[11]);
-  object.shortMemoryHistory = reader.readStringList(offsets[12]) ?? [];
-  return object;
-}
-
-P _characterCardDeserializeProp<P>(
-  IsarReader reader,
-  int propertyId,
-  int offset,
-  Map<Type, List<int>> allOffsets,
-) {
-  switch (propertyId) {
-    case 0:
-      return (reader.readBoolOrNull(offset)) as P;
-    case 1:
-      return (reader.readStringOrNull(offset)) as P;
-    case 2:
-      return (reader.readString(offset)) as P;
-    case 3:
-      return (reader.readBoolOrNull(offset)) as P;
-    case 4:
-      return (reader.readDateTimeOrNull(offset)) as P;
-    case 5:
-      return (reader.readString(offset)) as P;
-    case 6:
-      return (reader.readStringList(offset) ?? []) as P;
-    case 7:
-      return (reader.readString(offset)) as P;
-    case 8:
-      return (reader.readLongOrNull(offset)) as P;
-    case 9:
-      return (reader.readLongOrNull(offset)) as P;
-    case 10:
-      return (reader.readStringOrNull(offset)) as P;
-    case 11:
-      return (reader.readString(offset)) as P;
-    case 12:
-      return (reader.readStringList(offset) ?? []) as P;
-    default:
-      throw IsarError('Unknown property with id $propertyId');
+  {
+    final value = object.autoReadReply;
+    if (value == null) {
+      IsarCore.writeNull(writer, 13);
+    } else {
+      IsarCore.writeBool(writer, 13, value: value);
+    }
   }
-}
-
-Id _characterCardGetId(CharacterCard object) {
+  IsarCore.writeLong(writer, 14, object.session);
   return object.id;
 }
 
-List<IsarLinkBase<dynamic>> _characterCardGetLinks(CharacterCard object) {
-  return [object.session];
-}
-
-void _characterCardAttach(
-    IsarCollection<dynamic> col, Id id, CharacterCard object) {
-  object.id = id;
-  object.session
-      .attach(col, col.isar.collection<ChatSession>(), r'session', id);
-}
-
-extension CharacterCardQueryWhereSort
-    on QueryBuilder<CharacterCard, CharacterCard, QWhere> {
-  QueryBuilder<CharacterCard, CharacterCard, QAfterWhere> anyId() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(const IdWhereClause.any());
-    });
-  }
-}
-
-extension CharacterCardQueryWhere
-    on QueryBuilder<CharacterCard, CharacterCard, QWhereClause> {
-  QueryBuilder<CharacterCard, CharacterCard, QAfterWhereClause> idEqualTo(
-      Id id) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterWhereClause> idNotEqualTo(
-      Id id) {
-    return QueryBuilder.apply(this, (query) {
-      if (query.whereSort == Sort.asc) {
-        return query
-            .addWhereClause(
-              IdWhereClause.lessThan(upper: id, includeUpper: false),
-            )
-            .addWhereClause(
-              IdWhereClause.greaterThan(lower: id, includeLower: false),
-            );
+@isarProtected
+CharacterCard deserializeCharacterCard(IsarReader reader) {
+  final int _id;
+  _id = IsarCore.readId(reader);
+  final object = CharacterCard(_id);
+  object.name = IsarCore.readString(reader, 1) ?? '';
+  object.description = IsarCore.readString(reader, 2) ?? '';
+  object.longMemory = IsarCore.readString(reader, 3) ?? '';
+  object.shortMemory = IsarCore.readString(reader, 4) ?? '';
+  {
+    final length = IsarCore.readList(reader, 5, IsarCore.readerPtrPtr);
+    {
+      final reader = IsarCore.readerPtr;
+      if (reader.isNull) {
+        object.longMemoryHistory = const <String>[];
       } else {
-        return query
-            .addWhereClause(
-              IdWhereClause.greaterThan(lower: id, includeLower: false),
-            )
-            .addWhereClause(
-              IdWhereClause.lessThan(upper: id, includeUpper: false),
-            );
+        final list = List<String>.filled(length, '', growable: true);
+        for (var i = 0; i < length; i++) {
+          list[i] = IsarCore.readString(reader, i) ?? '';
+        }
+        IsarCore.freeReader(reader);
+        object.longMemoryHistory = list;
       }
-    });
+    }
   }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterWhereClause> idGreaterThan(
-      Id id,
-      {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.greaterThan(lower: id, includeLower: include),
-      );
-    });
+  {
+    final length = IsarCore.readList(reader, 6, IsarCore.readerPtrPtr);
+    {
+      final reader = IsarCore.readerPtr;
+      if (reader.isNull) {
+        object.shortMemoryHistory = const <String>[];
+      } else {
+        final list = List<String>.filled(length, '', growable: true);
+        for (var i = 0; i < length; i++) {
+          list[i] = IsarCore.readString(reader, i) ?? '';
+        }
+        IsarCore.freeReader(reader);
+        object.shortMemoryHistory = list;
+      }
+    }
   }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterWhereClause> idLessThan(
-      Id id,
-      {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(
-        IdWhereClause.lessThan(upper: id, includeUpper: include),
-      );
-    });
+  object.avatar = IsarCore.readString(reader, 7);
+  object.shortDescription = IsarCore.readString(reader, 8);
+  {
+    final value = IsarCore.readLong(reader, 9);
+    if (value == -9223372036854775808) {
+      object.refreshCount = null;
+    } else {
+      object.refreshCount = value;
+    }
   }
+  {
+    final value = IsarCore.readLong(reader, 10);
+    if (value == -9223372036854775808) {
+      object.lastRefreshTime = null;
+    } else {
+      object.lastRefreshTime = DateTime.fromMicrosecondsSinceEpoch(
+        value,
+        isUtc: true,
+      ).toLocal();
+    }
+  }
+  {
+    final value = IsarCore.readLong(reader, 11);
+    if (value == -9223372036854775808) {
+      object.refreshThreshold = null;
+    } else {
+      object.refreshThreshold = value;
+    }
+  }
+  {
+    if (IsarCore.readNull(reader, 12)) {
+      object.hideReasoningBubbles = null;
+    } else {
+      object.hideReasoningBubbles = IsarCore.readBool(reader, 12);
+    }
+  }
+  {
+    if (IsarCore.readNull(reader, 13)) {
+      object.autoReadReply = null;
+    } else {
+      object.autoReadReply = IsarCore.readBool(reader, 13);
+    }
+  }
+  object.session = IsarCore.readLong(reader, 14);
+  return object;
+}
 
-  QueryBuilder<CharacterCard, CharacterCard, QAfterWhereClause> idBetween(
-    Id lowerId,
-    Id upperId, {
-    bool includeLower = true,
-    bool includeUpper = true,
+@isarProtected
+dynamic deserializeCharacterCardProp(IsarReader reader, int property) {
+  switch (property) {
+    case 0:
+      return IsarCore.readId(reader);
+    case 1:
+      return IsarCore.readString(reader, 1) ?? '';
+    case 2:
+      return IsarCore.readString(reader, 2) ?? '';
+    case 3:
+      return IsarCore.readString(reader, 3) ?? '';
+    case 4:
+      return IsarCore.readString(reader, 4) ?? '';
+    case 5:
+      {
+        final length = IsarCore.readList(reader, 5, IsarCore.readerPtrPtr);
+        {
+          final reader = IsarCore.readerPtr;
+          if (reader.isNull) {
+            return const <String>[];
+          } else {
+            final list = List<String>.filled(length, '', growable: true);
+            for (var i = 0; i < length; i++) {
+              list[i] = IsarCore.readString(reader, i) ?? '';
+            }
+            IsarCore.freeReader(reader);
+            return list;
+          }
+        }
+      }
+    case 6:
+      {
+        final length = IsarCore.readList(reader, 6, IsarCore.readerPtrPtr);
+        {
+          final reader = IsarCore.readerPtr;
+          if (reader.isNull) {
+            return const <String>[];
+          } else {
+            final list = List<String>.filled(length, '', growable: true);
+            for (var i = 0; i < length; i++) {
+              list[i] = IsarCore.readString(reader, i) ?? '';
+            }
+            IsarCore.freeReader(reader);
+            return list;
+          }
+        }
+      }
+    case 7:
+      return IsarCore.readString(reader, 7);
+    case 8:
+      return IsarCore.readString(reader, 8);
+    case 9:
+      {
+        final value = IsarCore.readLong(reader, 9);
+        if (value == -9223372036854775808) {
+          return null;
+        } else {
+          return value;
+        }
+      }
+    case 10:
+      {
+        final value = IsarCore.readLong(reader, 10);
+        if (value == -9223372036854775808) {
+          return null;
+        } else {
+          return DateTime.fromMicrosecondsSinceEpoch(
+            value,
+            isUtc: true,
+          ).toLocal();
+        }
+      }
+    case 11:
+      {
+        final value = IsarCore.readLong(reader, 11);
+        if (value == -9223372036854775808) {
+          return null;
+        } else {
+          return value;
+        }
+      }
+    case 12:
+      {
+        if (IsarCore.readNull(reader, 12)) {
+          return null;
+        } else {
+          return IsarCore.readBool(reader, 12);
+        }
+      }
+    case 13:
+      {
+        if (IsarCore.readNull(reader, 13)) {
+          return null;
+        } else {
+          return IsarCore.readBool(reader, 13);
+        }
+      }
+    case 14:
+      return IsarCore.readLong(reader, 14);
+    default:
+      throw ArgumentError('Unknown property: $property');
+  }
+}
+
+sealed class _CharacterCardUpdate {
+  bool call({
+    required int id,
+    String? name,
+    String? description,
+    String? longMemory,
+    String? shortMemory,
+    String? avatar,
+    String? shortDescription,
+    int? refreshCount,
+    DateTime? lastRefreshTime,
+    int? refreshThreshold,
+    bool? hideReasoningBubbles,
+    bool? autoReadReply,
+    int? session,
+  });
+}
+
+class _CharacterCardUpdateImpl implements _CharacterCardUpdate {
+  const _CharacterCardUpdateImpl(this.collection);
+
+  final IsarCollection<int, CharacterCard> collection;
+
+  @override
+  bool call({
+    required int id,
+    Object? name = ignore,
+    Object? description = ignore,
+    Object? longMemory = ignore,
+    Object? shortMemory = ignore,
+    Object? avatar = ignore,
+    Object? shortDescription = ignore,
+    Object? refreshCount = ignore,
+    Object? lastRefreshTime = ignore,
+    Object? refreshThreshold = ignore,
+    Object? hideReasoningBubbles = ignore,
+    Object? autoReadReply = ignore,
+    Object? session = ignore,
   }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
-        includeLower: includeLower,
-        upper: upperId,
-        includeUpper: includeUpper,
-      ));
-    });
+    return collection.updateProperties(
+          [id],
+          {
+            if (name != ignore) 1: name as String?,
+            if (description != ignore) 2: description as String?,
+            if (longMemory != ignore) 3: longMemory as String?,
+            if (shortMemory != ignore) 4: shortMemory as String?,
+            if (avatar != ignore) 7: avatar as String?,
+            if (shortDescription != ignore) 8: shortDescription as String?,
+            if (refreshCount != ignore) 9: refreshCount as int?,
+            if (lastRefreshTime != ignore) 10: lastRefreshTime as DateTime?,
+            if (refreshThreshold != ignore) 11: refreshThreshold as int?,
+            if (hideReasoningBubbles != ignore)
+              12: hideReasoningBubbles as bool?,
+            if (autoReadReply != ignore) 13: autoReadReply as bool?,
+            if (session != ignore) 14: session as int?,
+          },
+        ) >
+        0;
   }
+}
 
-  QueryBuilder<CharacterCard, CharacterCard, QAfterWhereClause> nameEqualTo(
-      String name) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'name',
-        value: [name],
-      ));
-    });
-  }
+sealed class _CharacterCardUpdateAll {
+  int call({
+    required List<int> id,
+    String? name,
+    String? description,
+    String? longMemory,
+    String? shortMemory,
+    String? avatar,
+    String? shortDescription,
+    int? refreshCount,
+    DateTime? lastRefreshTime,
+    int? refreshThreshold,
+    bool? hideReasoningBubbles,
+    bool? autoReadReply,
+    int? session,
+  });
+}
 
-  QueryBuilder<CharacterCard, CharacterCard, QAfterWhereClause> nameNotEqualTo(
-      String name) {
-    return QueryBuilder.apply(this, (query) {
-      if (query.whereSort == Sort.asc) {
-        return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'name',
-              lower: [],
-              upper: [name],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'name',
-              lower: [name],
-              includeLower: false,
-              upper: [],
-            ));
-      } else {
-        return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'name',
-              lower: [name],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'name',
-              lower: [],
-              upper: [name],
-              includeUpper: false,
-            ));
-      }
+class _CharacterCardUpdateAllImpl implements _CharacterCardUpdateAll {
+  const _CharacterCardUpdateAllImpl(this.collection);
+
+  final IsarCollection<int, CharacterCard> collection;
+
+  @override
+  int call({
+    required List<int> id,
+    Object? name = ignore,
+    Object? description = ignore,
+    Object? longMemory = ignore,
+    Object? shortMemory = ignore,
+    Object? avatar = ignore,
+    Object? shortDescription = ignore,
+    Object? refreshCount = ignore,
+    Object? lastRefreshTime = ignore,
+    Object? refreshThreshold = ignore,
+    Object? hideReasoningBubbles = ignore,
+    Object? autoReadReply = ignore,
+    Object? session = ignore,
+  }) {
+    return collection.updateProperties(id, {
+      if (name != ignore) 1: name as String?,
+      if (description != ignore) 2: description as String?,
+      if (longMemory != ignore) 3: longMemory as String?,
+      if (shortMemory != ignore) 4: shortMemory as String?,
+      if (avatar != ignore) 7: avatar as String?,
+      if (shortDescription != ignore) 8: shortDescription as String?,
+      if (refreshCount != ignore) 9: refreshCount as int?,
+      if (lastRefreshTime != ignore) 10: lastRefreshTime as DateTime?,
+      if (refreshThreshold != ignore) 11: refreshThreshold as int?,
+      if (hideReasoningBubbles != ignore) 12: hideReasoningBubbles as bool?,
+      if (autoReadReply != ignore) 13: autoReadReply as bool?,
+      if (session != ignore) 14: session as int?,
     });
   }
+}
+
+extension CharacterCardUpdate on IsarCollection<int, CharacterCard> {
+  _CharacterCardUpdate get update => _CharacterCardUpdateImpl(this);
+
+  _CharacterCardUpdateAll get updateAll => _CharacterCardUpdateAllImpl(this);
+}
+
+sealed class _CharacterCardQueryUpdate {
+  int call({
+    String? name,
+    String? description,
+    String? longMemory,
+    String? shortMemory,
+    String? avatar,
+    String? shortDescription,
+    int? refreshCount,
+    DateTime? lastRefreshTime,
+    int? refreshThreshold,
+    bool? hideReasoningBubbles,
+    bool? autoReadReply,
+    int? session,
+  });
+}
+
+class _CharacterCardQueryUpdateImpl implements _CharacterCardQueryUpdate {
+  const _CharacterCardQueryUpdateImpl(this.query, {this.limit});
+
+  final IsarQuery<CharacterCard> query;
+  final int? limit;
+
+  @override
+  int call({
+    Object? name = ignore,
+    Object? description = ignore,
+    Object? longMemory = ignore,
+    Object? shortMemory = ignore,
+    Object? avatar = ignore,
+    Object? shortDescription = ignore,
+    Object? refreshCount = ignore,
+    Object? lastRefreshTime = ignore,
+    Object? refreshThreshold = ignore,
+    Object? hideReasoningBubbles = ignore,
+    Object? autoReadReply = ignore,
+    Object? session = ignore,
+  }) {
+    return query.updateProperties(limit: limit, {
+      if (name != ignore) 1: name as String?,
+      if (description != ignore) 2: description as String?,
+      if (longMemory != ignore) 3: longMemory as String?,
+      if (shortMemory != ignore) 4: shortMemory as String?,
+      if (avatar != ignore) 7: avatar as String?,
+      if (shortDescription != ignore) 8: shortDescription as String?,
+      if (refreshCount != ignore) 9: refreshCount as int?,
+      if (lastRefreshTime != ignore) 10: lastRefreshTime as DateTime?,
+      if (refreshThreshold != ignore) 11: refreshThreshold as int?,
+      if (hideReasoningBubbles != ignore) 12: hideReasoningBubbles as bool?,
+      if (autoReadReply != ignore) 13: autoReadReply as bool?,
+      if (session != ignore) 14: session as int?,
+    });
+  }
+}
+
+extension CharacterCardQueryUpdate on IsarQuery<CharacterCard> {
+  _CharacterCardQueryUpdate get updateFirst =>
+      _CharacterCardQueryUpdateImpl(this, limit: 1);
+
+  _CharacterCardQueryUpdate get updateAll =>
+      _CharacterCardQueryUpdateImpl(this);
+}
+
+class _CharacterCardQueryBuilderUpdateImpl
+    implements _CharacterCardQueryUpdate {
+  const _CharacterCardQueryBuilderUpdateImpl(this.query, {this.limit});
+
+  final QueryBuilder<CharacterCard, CharacterCard, QOperations> query;
+  final int? limit;
+
+  @override
+  int call({
+    Object? name = ignore,
+    Object? description = ignore,
+    Object? longMemory = ignore,
+    Object? shortMemory = ignore,
+    Object? avatar = ignore,
+    Object? shortDescription = ignore,
+    Object? refreshCount = ignore,
+    Object? lastRefreshTime = ignore,
+    Object? refreshThreshold = ignore,
+    Object? hideReasoningBubbles = ignore,
+    Object? autoReadReply = ignore,
+    Object? session = ignore,
+  }) {
+    final q = query.build();
+    try {
+      return q.updateProperties(limit: limit, {
+        if (name != ignore) 1: name as String?,
+        if (description != ignore) 2: description as String?,
+        if (longMemory != ignore) 3: longMemory as String?,
+        if (shortMemory != ignore) 4: shortMemory as String?,
+        if (avatar != ignore) 7: avatar as String?,
+        if (shortDescription != ignore) 8: shortDescription as String?,
+        if (refreshCount != ignore) 9: refreshCount as int?,
+        if (lastRefreshTime != ignore) 10: lastRefreshTime as DateTime?,
+        if (refreshThreshold != ignore) 11: refreshThreshold as int?,
+        if (hideReasoningBubbles != ignore) 12: hideReasoningBubbles as bool?,
+        if (autoReadReply != ignore) 13: autoReadReply as bool?,
+        if (session != ignore) 14: session as int?,
+      });
+    } finally {
+      q.close();
+    }
+  }
+}
+
+extension CharacterCardQueryBuilderUpdate
+    on QueryBuilder<CharacterCard, CharacterCard, QOperations> {
+  _CharacterCardQueryUpdate get updateFirst =>
+      _CharacterCardQueryBuilderUpdateImpl(this, limit: 1);
+
+  _CharacterCardQueryUpdate get updateAll =>
+      _CharacterCardQueryBuilderUpdateImpl(this);
 }
 
 extension CharacterCardQueryFilter
     on QueryBuilder<CharacterCard, CharacterCard, QFilterCondition> {
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      autoReadReplyIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'autoReadReply',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      autoReadReplyIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'autoReadReply',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      autoReadReplyEqualTo(bool? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'autoReadReply',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'avatar',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'avatar',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'avatar',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'avatar',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarLessThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'avatar',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarBetween(
-    String? lower,
-    String? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'avatar',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'avatar',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'avatar',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'avatar',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'avatar',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'avatar',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      avatarIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'avatar',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'description',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'description',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'description',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'description',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'description',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'description',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'description',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'description',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'description',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      descriptionIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'description',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      hideReasoningBubblesIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'hideReasoningBubbles',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      hideReasoningBubblesIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'hideReasoningBubbles',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      hideReasoningBubblesEqualTo(bool? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'hideReasoningBubbles',
-        value: value,
-      ));
-    });
-  }
-
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition> idEqualTo(
-      Id value) {
+    int value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        EqualCondition(property: 0, value: value),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      idGreaterThan(
-    Id value, {
-    bool include = false,
-  }) {
+  idGreaterThan(int value) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        GreaterCondition(property: 0, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  idGreaterThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 0, value: value),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition> idLessThan(
-    Id value, {
-    bool include = false,
-  }) {
+    int value,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'id',
-        value: value,
-      ));
+      return query.addFilterCondition(LessCondition(property: 0, value: value));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  idLessThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 0, value: value),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition> idBetween(
-    Id lower,
-    Id upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'id',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      lastRefreshTimeIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'lastRefreshTime',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      lastRefreshTimeIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'lastRefreshTime',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      lastRefreshTimeEqualTo(DateTime? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'lastRefreshTime',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      lastRefreshTimeGreaterThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'lastRefreshTime',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      lastRefreshTimeLessThan(
-    DateTime? value, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'lastRefreshTime',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      lastRefreshTimeBetween(
-    DateTime? lower,
-    DateTime? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'lastRefreshTime',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'longMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'longMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'longMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'longMemory',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'longMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'longMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'longMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'longMemory',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'longMemory',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'longMemory',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'longMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'longMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'longMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'longMemoryHistory',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'longMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'longMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementContains(String value,
-          {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'longMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementMatches(String pattern,
-          {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'longMemoryHistory',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'longMemoryHistory',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryElementIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'longMemoryHistory',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'longMemoryHistory',
-        length,
-        true,
-        length,
-        true,
-      );
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'longMemoryHistory',
-        0,
-        true,
-        0,
-        true,
-      );
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'longMemoryHistory',
-        0,
-        false,
-        999999,
-        true,
-      );
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryLengthLessThan(
-    int length, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'longMemoryHistory',
-        0,
-        true,
-        length,
-        include,
-      );
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryLengthGreaterThan(
-    int length, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'longMemoryHistory',
-        length,
-        include,
-        999999,
-        true,
-      );
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      longMemoryHistoryLengthBetween(
     int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
+    int upper,
+  ) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'longMemoryHistory',
-        lower,
-        includeLower,
-        upper,
-        includeUpper,
+      return query.addFilterCondition(
+        BetweenCondition(property: 0, lower: lower, upper: upper),
       );
     });
   }
@@ -1225,797 +616,1535 @@ extension CharacterCardQueryFilter
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'name',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        EqualCondition(property: 1, value: value, caseSensitive: caseSensitive),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      nameGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
+  nameGreaterThan(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'name',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      nameLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
+  nameGreaterThanOrEqualTo(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'name',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  nameLessThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 1, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  nameLessThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition> nameBetween(
     String lower,
     String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'name',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 1,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      nameStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  nameStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'name',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      nameEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
+  nameEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'name',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      nameContains(String value, {bool caseSensitive = true}) {
+  nameContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'name',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 1,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition> nameMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'name',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      nameIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'name',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      nameIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'name',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshCountIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'refreshCount',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshCountIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'refreshCount',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshCountEqualTo(int? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'refreshCount',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshCountGreaterThan(
-    int? value, {
-    bool include = false,
+    String pattern, {
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'refreshCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 1,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshCountLessThan(
-    int? value, {
-    bool include = false,
+  nameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 1, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  nameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 1, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 2, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionGreaterThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 2,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionGreaterThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 2,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionLessThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 2, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionLessThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 2,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionBetween(String lower, String upper, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 2,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 2,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 2,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 2,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 2,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 2, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  descriptionIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 2, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 3, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryGreaterThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryGreaterThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryLessThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 3, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryLessThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryBetween(String lower, String upper, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 3,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 3,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 3,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 3, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 3, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 4, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryGreaterThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 4,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryGreaterThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 4,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryLessThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 4, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryLessThanOrEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 4,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryBetween(String lower, String upper, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 4,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 4,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 4,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 4,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 4,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 4, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 4, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryHistoryElementEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 5, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryHistoryElementGreaterThan(
+    String value, {
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'refreshCount',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 5,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshCountBetween(
-    int? lower,
-    int? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
+  longMemoryHistoryElementGreaterThanOrEqualTo(
+    String value, {
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'refreshCount',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 5,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshThresholdIsNull() {
+  longMemoryHistoryElementLessThan(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'refreshThreshold',
-      ));
+      return query.addFilterCondition(
+        LessCondition(property: 5, value: value, caseSensitive: caseSensitive),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshThresholdIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'refreshThreshold',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshThresholdEqualTo(int? value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'refreshThreshold',
-        value: value,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshThresholdGreaterThan(
-    int? value, {
-    bool include = false,
+  longMemoryHistoryElementLessThanOrEqualTo(
+    String value, {
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'refreshThreshold',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 5,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshThresholdLessThan(
-    int? value, {
-    bool include = false,
+  longMemoryHistoryElementBetween(
+    String lower,
+    String upper, {
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'refreshThreshold',
-        value: value,
-      ));
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 5,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      refreshThresholdBetween(
-    int? lower,
-    int? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
+  longMemoryHistoryElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'refreshThreshold',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-      ));
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 5,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionIsNull() {
+  longMemoryHistoryElementEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'shortDescription',
-      ));
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 5,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionIsNotNull() {
+  longMemoryHistoryElementContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'shortDescription',
-      ));
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 5,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionEqualTo(
+  longMemoryHistoryElementMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 5,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryHistoryElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 5, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryHistoryElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 5, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryHistoryIsEmpty() {
+    return not().longMemoryHistoryIsNotEmpty();
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  longMemoryHistoryIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterOrEqualCondition(property: 5, value: null),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 6, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementGreaterThan(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementGreaterThanOrEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementLessThan(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 6, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementLessThanOrEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementBetween(
+    String lower,
+    String upper, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 6,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 6,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementMatches(
+    String pattern, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 6,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 6, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryElementIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 6, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryIsEmpty() {
+    return not().shortMemoryHistoryIsNotEmpty();
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortMemoryHistoryIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterOrEqualCondition(property: 6, value: null),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 7));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 7));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 7, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarGreaterThan(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarGreaterThanOrEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarLessThan(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 7, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarLessThanOrEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarBetween(String? lower, String? upper, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 7,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 7,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 7,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const EqualCondition(property: 7, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  avatarIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 7, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortDescriptionIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 8));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortDescriptionIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 8));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortDescriptionEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 8, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortDescriptionGreaterThan(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(
+          property: 8,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortDescriptionGreaterThanOrEqualTo(
     String? value, {
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'shortDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(
+          property: 8,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionGreaterThan(
+  shortDescriptionLessThan(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 8, value: value, caseSensitive: caseSensitive),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortDescriptionLessThanOrEqualTo(
     String? value, {
-    bool include = false,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'shortDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
+      return query.addFilterCondition(
+        LessOrEqualCondition(
+          property: 8,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionLessThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'shortDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionBetween(
+  shortDescriptionBetween(
     String? lower,
     String? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
     bool caseSensitive = true,
   }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'shortDescription',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'shortDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'shortDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'shortDescription',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'shortDescription',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'shortDescription',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortDescriptionIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'shortDescription',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'shortMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'shortMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'shortMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'shortMemory',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'shortMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'shortMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'shortMemory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'shortMemory',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'shortMemory',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'shortMemory',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'shortMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'shortMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'shortMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'shortMemoryHistory',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'shortMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'shortMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementContains(String value,
-          {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'shortMemoryHistory',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementMatches(String pattern,
-          {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'shortMemoryHistory',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'shortMemoryHistory',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryElementIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'shortMemoryHistory',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'shortMemoryHistory',
-        length,
-        true,
-        length,
-        true,
+      return query.addFilterCondition(
+        BetweenCondition(
+          property: 8,
+          lower: lower,
+          upper: upper,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryIsEmpty() {
+  shortDescriptionStartsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'shortMemoryHistory',
-        0,
-        true,
-        0,
-        true,
+      return query.addFilterCondition(
+        StartsWithCondition(
+          property: 8,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryIsNotEmpty() {
+  shortDescriptionEndsWith(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'shortMemoryHistory',
-        0,
-        false,
-        999999,
-        true,
+      return query.addFilterCondition(
+        EndsWithCondition(
+          property: 8,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryLengthLessThan(
-    int length, {
-    bool include = false,
-  }) {
+  shortDescriptionContains(String value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'shortMemoryHistory',
-        0,
-        true,
-        length,
-        include,
+      return query.addFilterCondition(
+        ContainsCondition(
+          property: 8,
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryLengthGreaterThan(
-    int length, {
-    bool include = false,
-  }) {
+  shortDescriptionMatches(String pattern, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'shortMemoryHistory',
-        length,
-        include,
-        999999,
-        true,
+      return query.addFilterCondition(
+        MatchesCondition(
+          property: 8,
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
       );
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      shortMemoryHistoryLengthBetween(
-    int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
+  shortDescriptionIsEmpty() {
     return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'shortMemoryHistory',
-        lower,
-        includeLower,
-        upper,
-        includeUpper,
+      return query.addFilterCondition(
+        const EqualCondition(property: 8, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  shortDescriptionIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const GreaterCondition(property: 8, value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshCountIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 9));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshCountIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 9));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshCountEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshCountGreaterThan(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshCountGreaterThanOrEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshCountLessThan(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(LessCondition(property: 9, value: value));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshCountLessThanOrEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 9, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshCountBetween(int? lower, int? upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 9, lower: lower, upper: upper),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  lastRefreshTimeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 10));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  lastRefreshTimeIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 10));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  lastRefreshTimeEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 10, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  lastRefreshTimeGreaterThan(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 10, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  lastRefreshTimeGreaterThanOrEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 10, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  lastRefreshTimeLessThan(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 10, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  lastRefreshTimeLessThanOrEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 10, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  lastRefreshTimeBetween(DateTime? lower, DateTime? upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 10, lower: lower, upper: upper),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshThresholdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 11));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshThresholdIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 11));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshThresholdEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 11, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshThresholdGreaterThan(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 11, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshThresholdGreaterThanOrEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 11, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshThresholdLessThan(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 11, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshThresholdLessThanOrEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 11, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  refreshThresholdBetween(int? lower, int? upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 11, lower: lower, upper: upper),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  hideReasoningBubblesIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 12));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  hideReasoningBubblesIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 12));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  hideReasoningBubblesEqualTo(bool? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 12, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  autoReadReplyIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 13));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  autoReadReplyIsNotNull() {
+    return QueryBuilder.apply(not(), (query) {
+      return query.addFilterCondition(const IsNullCondition(property: 13));
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  autoReadReplyEqualTo(bool? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 13, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  sessionEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        EqualCondition(property: 14, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  sessionGreaterThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterCondition(property: 14, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  sessionGreaterThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        GreaterOrEqualCondition(property: 14, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  sessionLessThan(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessCondition(property: 14, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  sessionLessThanOrEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        LessOrEqualCondition(property: 14, value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
+  sessionBetween(int lower, int upper) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        BetweenCondition(property: 14, lower: lower, upper: upper),
       );
     });
   }
@@ -2024,519 +2153,787 @@ extension CharacterCardQueryFilter
 extension CharacterCardQueryObject
     on QueryBuilder<CharacterCard, CharacterCard, QFilterCondition> {}
 
-extension CharacterCardQueryLinks
-    on QueryBuilder<CharacterCard, CharacterCard, QFilterCondition> {
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition> session(
-      FilterQuery<ChatSession> q) {
-    return QueryBuilder.apply(this, (query) {
-      return query.link(q, r'session');
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterFilterCondition>
-      sessionIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.linkLength(r'session', 0, true, 0, true);
-    });
-  }
-}
-
 extension CharacterCardQuerySortBy
     on QueryBuilder<CharacterCard, CharacterCard, QSortBy> {
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByAutoReadReply() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortById() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'autoReadReply', Sort.asc);
+      return query.addSortBy(0);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(0, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByName({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(1, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByNameDesc({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(1, sort: Sort.desc, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByDescription({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(2, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByAutoReadReplyDesc() {
+  sortByDescriptionDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'autoReadReply', Sort.desc);
+      return query.addSortBy(2, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByAvatar() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByLongMemory({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'avatar', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByAvatarDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'avatar', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByDescription() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'description', Sort.asc);
+      return query.addSortBy(3, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByDescriptionDesc() {
+  sortByLongMemoryDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'description', Sort.desc);
+      return query.addSortBy(3, sort: Sort.desc, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByShortMemory({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(4, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByHideReasoningBubbles() {
+  sortByShortMemoryDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'hideReasoningBubbles', Sort.asc);
+      return query.addSortBy(4, sort: Sort.desc, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByAvatar({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(7, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByAvatarDesc({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(7, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByHideReasoningBubblesDesc() {
+  sortByShortDescription({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'hideReasoningBubbles', Sort.desc);
+      return query.addSortBy(8, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByLastRefreshTime() {
+  sortByShortDescriptionDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastRefreshTime', Sort.asc);
+      return query.addSortBy(8, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByLastRefreshTimeDesc() {
+  sortByRefreshCount() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastRefreshTime', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByLongMemory() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'longMemory', Sort.asc);
+      return query.addSortBy(9);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByLongMemoryDesc() {
+  sortByRefreshCountDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'longMemory', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByName() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'name', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByNameDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'name', Sort.desc);
+      return query.addSortBy(9, sort: Sort.desc);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByRefreshCount() {
+  sortByLastRefreshTime() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'refreshCount', Sort.asc);
+      return query.addSortBy(10);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByRefreshCountDesc() {
+  sortByLastRefreshTimeDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'refreshCount', Sort.desc);
+      return query.addSortBy(10, sort: Sort.desc);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByRefreshThreshold() {
+  sortByRefreshThreshold() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'refreshThreshold', Sort.asc);
+      return query.addSortBy(11);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByRefreshThresholdDesc() {
+  sortByRefreshThresholdDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'refreshThreshold', Sort.desc);
+      return query.addSortBy(11, sort: Sort.desc);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByShortDescription() {
+  sortByHideReasoningBubbles() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortDescription', Sort.asc);
+      return query.addSortBy(12);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByShortDescriptionDesc() {
+  sortByHideReasoningBubblesDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortDescription', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortByShortMemory() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortMemory', Sort.asc);
+      return query.addSortBy(12, sort: Sort.desc);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      sortByShortMemoryDesc() {
+  sortByAutoReadReply() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortMemory', Sort.desc);
+      return query.addSortBy(13);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
+  sortByAutoReadReplyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(13, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortBySession() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(14);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> sortBySessionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(14, sort: Sort.desc);
     });
   }
 }
 
 extension CharacterCardQuerySortThenBy
     on QueryBuilder<CharacterCard, CharacterCard, QSortThenBy> {
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByAutoReadReply() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'autoReadReply', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByAutoReadReplyDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'autoReadReply', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByAvatar() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'avatar', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByAvatarDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'avatar', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByDescription() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'description', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByDescriptionDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'description', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByHideReasoningBubbles() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'hideReasoningBubbles', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByHideReasoningBubblesDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'hideReasoningBubbles', Sort.desc);
-    });
-  }
-
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'id', Sort.asc);
+      return query.addSortBy(0);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'id', Sort.desc);
+      return query.addSortBy(0, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByName({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(1, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByNameDesc({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(1, sort: Sort.desc, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByDescription({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(2, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByLastRefreshTime() {
+  thenByDescriptionDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastRefreshTime', Sort.asc);
+      return query.addSortBy(2, sort: Sort.desc, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByLongMemory({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(3, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByLastRefreshTimeDesc() {
+  thenByLongMemoryDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'lastRefreshTime', Sort.desc);
+      return query.addSortBy(3, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByLongMemory() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByShortMemory({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'longMemory', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByLongMemoryDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'longMemory', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByName() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'name', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByNameDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'name', Sort.desc);
+      return query.addSortBy(4, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByRefreshCount() {
+  thenByShortMemoryDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'refreshCount', Sort.asc);
+      return query.addSortBy(4, sort: Sort.desc, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByAvatar({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(7, caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByAvatarDesc({
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(7, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByRefreshCountDesc() {
+  thenByShortDescription({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'refreshCount', Sort.desc);
+      return query.addSortBy(8, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByRefreshThreshold() {
+  thenByShortDescriptionDesc({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'refreshThreshold', Sort.asc);
+      return query.addSortBy(8, sort: Sort.desc, caseSensitive: caseSensitive);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByRefreshThresholdDesc() {
+  thenByRefreshCount() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'refreshThreshold', Sort.desc);
+      return query.addSortBy(9);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByShortDescription() {
+  thenByRefreshCountDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortDescription', Sort.asc);
+      return query.addSortBy(9, sort: Sort.desc);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByShortDescriptionDesc() {
+  thenByLastRefreshTime() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortDescription', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenByShortMemory() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortMemory', Sort.asc);
+      return query.addSortBy(10);
     });
   }
 
   QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
-      thenByShortMemoryDesc() {
+  thenByLastRefreshTimeDesc() {
     return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'shortMemory', Sort.desc);
+      return query.addSortBy(10, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
+  thenByRefreshThreshold() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(11);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
+  thenByRefreshThresholdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(11, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
+  thenByHideReasoningBubbles() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(12);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
+  thenByHideReasoningBubblesDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(12, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
+  thenByAutoReadReply() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(13);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy>
+  thenByAutoReadReplyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(13, sort: Sort.desc);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenBySession() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(14);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterSortBy> thenBySessionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(14, sort: Sort.desc);
     });
   }
 }
 
 extension CharacterCardQueryWhereDistinct
     on QueryBuilder<CharacterCard, CharacterCard, QDistinct> {
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct>
-      distinctByAutoReadReply() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct> distinctByName({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'autoReadReply');
+      return query.addDistinctBy(1, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct> distinctByAvatar(
-      {bool caseSensitive = true}) {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByDescription({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'avatar', caseSensitive: caseSensitive);
+      return query.addDistinctBy(2, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct> distinctByDescription(
-      {bool caseSensitive = true}) {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByLongMemory({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'description', caseSensitive: caseSensitive);
+      return query.addDistinctBy(3, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct>
-      distinctByHideReasoningBubbles() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByShortMemory({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'hideReasoningBubbles');
+      return query.addDistinctBy(4, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct>
-      distinctByLastRefreshTime() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByLongMemoryHistory() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'lastRefreshTime');
+      return query.addDistinctBy(5);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct> distinctByLongMemory(
-      {bool caseSensitive = true}) {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByShortMemoryHistory() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'longMemory', caseSensitive: caseSensitive);
+      return query.addDistinctBy(6);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct>
-      distinctByLongMemoryHistory() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct> distinctByAvatar({
+    bool caseSensitive = true,
+  }) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'longMemoryHistory');
+      return query.addDistinctBy(7, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct> distinctByName(
-      {bool caseSensitive = true}) {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByShortDescription({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'name', caseSensitive: caseSensitive);
+      return query.addDistinctBy(8, caseSensitive: caseSensitive);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct>
-      distinctByRefreshCount() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByRefreshCount() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'refreshCount');
+      return query.addDistinctBy(9);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct>
-      distinctByRefreshThreshold() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByLastRefreshTime() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'refreshThreshold');
+      return query.addDistinctBy(10);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct>
-      distinctByShortDescription({bool caseSensitive = true}) {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByRefreshThreshold() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'shortDescription',
-          caseSensitive: caseSensitive);
+      return query.addDistinctBy(11);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct> distinctByShortMemory(
-      {bool caseSensitive = true}) {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByHideReasoningBubbles() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'shortMemory', caseSensitive: caseSensitive);
+      return query.addDistinctBy(12);
     });
   }
 
-  QueryBuilder<CharacterCard, CharacterCard, QDistinct>
-      distinctByShortMemoryHistory() {
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctByAutoReadReply() {
     return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'shortMemoryHistory');
+      return query.addDistinctBy(13);
+    });
+  }
+
+  QueryBuilder<CharacterCard, CharacterCard, QAfterDistinct>
+  distinctBySession() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(14);
     });
   }
 }
 
-extension CharacterCardQueryProperty
-    on QueryBuilder<CharacterCard, CharacterCard, QQueryProperty> {
-  QueryBuilder<CharacterCard, int, QQueryOperations> idProperty() {
+extension CharacterCardQueryProperty1
+    on QueryBuilder<CharacterCard, CharacterCard, QProperty> {
+  QueryBuilder<CharacterCard, int, QAfterProperty> idProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'id');
+      return query.addProperty(0);
     });
   }
 
-  QueryBuilder<CharacterCard, bool?, QQueryOperations> autoReadReplyProperty() {
+  QueryBuilder<CharacterCard, String, QAfterProperty> nameProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'autoReadReply');
+      return query.addProperty(1);
     });
   }
 
-  QueryBuilder<CharacterCard, String?, QQueryOperations> avatarProperty() {
+  QueryBuilder<CharacterCard, String, QAfterProperty> descriptionProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'avatar');
+      return query.addProperty(2);
     });
   }
 
-  QueryBuilder<CharacterCard, String, QQueryOperations> descriptionProperty() {
+  QueryBuilder<CharacterCard, String, QAfterProperty> longMemoryProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'description');
+      return query.addProperty(3);
     });
   }
 
-  QueryBuilder<CharacterCard, bool?, QQueryOperations>
-      hideReasoningBubblesProperty() {
+  QueryBuilder<CharacterCard, String, QAfterProperty> shortMemoryProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'hideReasoningBubbles');
+      return query.addProperty(4);
     });
   }
 
-  QueryBuilder<CharacterCard, DateTime?, QQueryOperations>
-      lastRefreshTimeProperty() {
+  QueryBuilder<CharacterCard, List<String>, QAfterProperty>
+  longMemoryHistoryProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'lastRefreshTime');
+      return query.addProperty(5);
     });
   }
 
-  QueryBuilder<CharacterCard, String, QQueryOperations> longMemoryProperty() {
+  QueryBuilder<CharacterCard, List<String>, QAfterProperty>
+  shortMemoryHistoryProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'longMemory');
+      return query.addProperty(6);
     });
   }
 
-  QueryBuilder<CharacterCard, List<String>, QQueryOperations>
-      longMemoryHistoryProperty() {
+  QueryBuilder<CharacterCard, String?, QAfterProperty> avatarProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'longMemoryHistory');
+      return query.addProperty(7);
     });
   }
 
-  QueryBuilder<CharacterCard, String, QQueryOperations> nameProperty() {
+  QueryBuilder<CharacterCard, String?, QAfterProperty>
+  shortDescriptionProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'name');
+      return query.addProperty(8);
     });
   }
 
-  QueryBuilder<CharacterCard, int?, QQueryOperations> refreshCountProperty() {
+  QueryBuilder<CharacterCard, int?, QAfterProperty> refreshCountProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'refreshCount');
+      return query.addProperty(9);
     });
   }
 
-  QueryBuilder<CharacterCard, int?, QQueryOperations>
-      refreshThresholdProperty() {
+  QueryBuilder<CharacterCard, DateTime?, QAfterProperty>
+  lastRefreshTimeProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'refreshThreshold');
+      return query.addProperty(10);
     });
   }
 
-  QueryBuilder<CharacterCard, String?, QQueryOperations>
-      shortDescriptionProperty() {
+  QueryBuilder<CharacterCard, int?, QAfterProperty> refreshThresholdProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'shortDescription');
+      return query.addProperty(11);
     });
   }
 
-  QueryBuilder<CharacterCard, String, QQueryOperations> shortMemoryProperty() {
+  QueryBuilder<CharacterCard, bool?, QAfterProperty>
+  hideReasoningBubblesProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'shortMemory');
+      return query.addProperty(12);
     });
   }
 
-  QueryBuilder<CharacterCard, List<String>, QQueryOperations>
-      shortMemoryHistoryProperty() {
+  QueryBuilder<CharacterCard, bool?, QAfterProperty> autoReadReplyProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'shortMemoryHistory');
+      return query.addProperty(13);
+    });
+  }
+
+  QueryBuilder<CharacterCard, int, QAfterProperty> sessionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(14);
+    });
+  }
+}
+
+extension CharacterCardQueryProperty2<R>
+    on QueryBuilder<CharacterCard, R, QAfterProperty> {
+  QueryBuilder<CharacterCard, (R, int), QAfterProperty> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(0);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, String), QAfterProperty> nameProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(1);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, String), QAfterProperty>
+  descriptionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(2);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, String), QAfterProperty>
+  longMemoryProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(3);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, String), QAfterProperty>
+  shortMemoryProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(4);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, List<String>), QAfterProperty>
+  longMemoryHistoryProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(5);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, List<String>), QAfterProperty>
+  shortMemoryHistoryProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(6);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, String?), QAfterProperty> avatarProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(7);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, String?), QAfterProperty>
+  shortDescriptionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(8);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, int?), QAfterProperty>
+  refreshCountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(9);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, DateTime?), QAfterProperty>
+  lastRefreshTimeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(10);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, int?), QAfterProperty>
+  refreshThresholdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(11);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, bool?), QAfterProperty>
+  hideReasoningBubblesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(12);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, bool?), QAfterProperty>
+  autoReadReplyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(13);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R, int), QAfterProperty> sessionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(14);
+    });
+  }
+}
+
+extension CharacterCardQueryProperty3<R1, R2>
+    on QueryBuilder<CharacterCard, (R1, R2), QAfterProperty> {
+  QueryBuilder<CharacterCard, (R1, R2, int), QOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(0);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, String), QOperations> nameProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(1);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, String), QOperations>
+  descriptionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(2);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, String), QOperations>
+  longMemoryProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(3);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, String), QOperations>
+  shortMemoryProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(4);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, List<String>), QOperations>
+  longMemoryHistoryProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(5);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, List<String>), QOperations>
+  shortMemoryHistoryProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(6);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, String?), QOperations> avatarProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(7);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, String?), QOperations>
+  shortDescriptionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(8);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, int?), QOperations>
+  refreshCountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(9);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, DateTime?), QOperations>
+  lastRefreshTimeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(10);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, int?), QOperations>
+  refreshThresholdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(11);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, bool?), QOperations>
+  hideReasoningBubblesProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(12);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, bool?), QOperations>
+  autoReadReplyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(13);
+    });
+  }
+
+  QueryBuilder<CharacterCard, (R1, R2, int), QOperations> sessionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addProperty(14);
     });
   }
 }

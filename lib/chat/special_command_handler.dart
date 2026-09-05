@@ -1,8 +1,6 @@
 import 'package:summer/models/chat_message.dart';
 import 'package:summer/models/chat_session.dart';
 import 'package:summer/models/character_card.dart';
-import 'package:summer/services/storage_service.dart';
-import 'package:summer/services/api_service.dart';
 
 enum SpecialCommands {
   help('%帮助%', ['%help%', '%H%']),
@@ -83,8 +81,8 @@ class SpecialCommandHandler {
   }
   
   Future<void> _handleHelp() async {
-    final helpMessage = ChatMessage()
-      ..id = DateTime.now().millisecondsSinceEpoch.toString()
+    final helpMessage = ChatMessage(0)
+      ..id = DateTime.now().millisecondsSinceEpoch
       ..sessionId = session.id
       ..content = _buildHelpContent()
       ..role = 'notice'

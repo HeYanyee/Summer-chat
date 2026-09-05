@@ -3,6 +3,8 @@ import '../../utils/constants.dart';
 import 'api_config_page.dart'; 
 import 'character_config_page.dart';
 import 'notes_manage_page.dart';
+import 'timer_manage_page.dart';
+import 'tts_config_page.dart';
 import 'wallpaper_config_page.dart';
 
 class ToolsPage extends StatelessWidget {
@@ -25,7 +27,9 @@ class ToolsPage extends StatelessWidget {
         elevation: 0,
       ),
       backgroundColor: Theme.of(context).colorScheme.surface,
-      body: ListView(
+      // SafeArea：避免底部内容与系统导航栏/手势条重叠
+      body: SafeArea(
+        child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         children: [
           // 设置分组标题
@@ -42,11 +46,9 @@ class ToolsPage extends StatelessWidget {
           ),
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
             child: ListTile(
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               leading: const Icon(Icons.book, color: AppColors.info),
               title: const Text(
                 '笔记管理',
@@ -57,6 +59,26 @@ class ToolsPage extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const NotesManagePage()),
+                );
+              },
+            ),
+          ),
+          // 定时器管理（笔记管理下方）
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: ListTile(
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              leading: const Icon(Icons.timer, color: AppColors.info),
+              title: const Text(
+                '定时器管理',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TimerManagePage()),
                 );
               },
             ),
@@ -75,11 +97,9 @@ class ToolsPage extends StatelessWidget {
           // API配置入口
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
             child: ListTile(
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               leading: const Icon(Icons.api, color: AppColors.info),
               title: const Text(
                 'API配置',
@@ -94,14 +114,32 @@ class ToolsPage extends StatelessWidget {
               },
             ),
           ),
+          // TTS 配置入口（独立栏目，便于后续扩充音色/语速等参数）
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: ListTile(
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              leading: const Icon(Icons.record_voice_over, color: AppColors.info),
+              title: const Text(
+                'TTS 配置',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const TtsConfigPage()),
+                );
+              },
+            ),
+          ),
           // 角色卡配置
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
             child: ListTile(
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               leading: const Icon(Icons.face, color: AppColors.info),
               title: const Text(
                 '角色卡配置',
@@ -119,11 +157,9 @@ class ToolsPage extends StatelessWidget {
           // 壁纸入口
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
             child: ListTile(
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               leading: const Icon(Icons.wallpaper, color: AppColors.info),
               title: const Text(
                 '陪伴壁纸设置',
@@ -141,11 +177,9 @@ class ToolsPage extends StatelessWidget {
           // 关于入口
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
             child: ListTile(
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               leading: const Icon(Icons.info_outline, color: Colors.green),
               title: const Text(
                 '关于',
@@ -163,6 +197,7 @@ class ToolsPage extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }

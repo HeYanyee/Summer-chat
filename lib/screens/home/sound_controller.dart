@@ -1,4 +1,5 @@
 // lib/controllers/sound_controller.dart
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -97,8 +98,6 @@ class AudioPlayerService extends GetxService {
   final Map<String, String> _soundPaths = {};
   final Map<String, bool> _loopEnabled = {};
   
-  bool _isDisposed = false;
-  
   // 初始化音频
   Future<void> initSound(String id, String assetPath, {bool loop = true}) async {
     if (_players.containsKey(id)) return;
@@ -148,7 +147,7 @@ class AudioPlayerService extends GetxService {
       await player.setVolume(0.5);
       
     } catch (e) {
-      print('配置播放器失败 $id: $e');
+      debugPrint('配置播放器失败 $id: $e');
     }
   }
   
@@ -156,12 +155,12 @@ class AudioPlayerService extends GetxService {
   void _setupListeners(AudioPlayer player, String id) {
     // 播放完成监听（循环模式下不会触发）
     player.onPlayerComplete.listen((event) {
-      print('音频 $id 播放完成');
+      debugPrint('音频 $id 播放完成');
     });
     
     // 状态变化监听
     player.onPlayerStateChanged.listen((state) {
-      print('音频 $id 状态: $state');
+      debugPrint('音频 $id 状态: $state');
     });
     
     // 错误监听（audioplayers 不再支持 onPlayerError，已移除）
@@ -170,12 +169,12 @@ class AudioPlayerService extends GetxService {
     // 位置变化监听（可选）
     player.onPositionChanged.listen((position) {
       // 可以用于更新播放进度
-      // print('音频 $id 位置: $position');
+      // debugPrint('音频 $id 位置: $position');
     });
     
     // 持续时间变化监听
     player.onDurationChanged.listen((duration) {
-      print('音频 $id 时长: $duration');
+      debugPrint('音频 $id 时长: $duration');
     });
   }
   
@@ -188,7 +187,7 @@ class AudioPlayerService extends GetxService {
     if (path == null) return;
     
     try {
-      final state = await player.state;
+      final state = player.state;
       
       if (state == PlayerState.playing) {
         // 如果正在播放，可以选择从头开始或忽略
@@ -203,9 +202,9 @@ class AudioPlayerService extends GetxService {
       // 开始播放
       await player.play(AssetSource(path.replaceFirst('assets/', '')));
       
-      print('开始播放音频 $id');
+      debugPrint('开始播放音频 $id');
     } catch (e) {
-      print('播放声音失败 $id: $e');
+      debugPrint('播放声音失败 $id: $e');
     }
   }
   
@@ -217,7 +216,7 @@ class AudioPlayerService extends GetxService {
     try {
       await player.pause();
     } catch (e) {
-      print('暂停声音失败 $id: $e');
+      debugPrint('暂停声音失败 $id: $e');
     }
   }
   
@@ -229,7 +228,7 @@ class AudioPlayerService extends GetxService {
     try {
       await player.resume();
     } catch (e) {
-      print('恢复声音失败 $id: $e');
+      debugPrint('恢复声音失败 $id: $e');
     }
   }
   
@@ -241,7 +240,7 @@ class AudioPlayerService extends GetxService {
     try {
       await player.stop();
     } catch (e) {
-      print('停止声音失败 $id: $e');
+      debugPrint('停止声音失败 $id: $e');
     }
   }
   
@@ -253,7 +252,7 @@ class AudioPlayerService extends GetxService {
     try {
       await player.setVolume(volume.clamp(0.0, 1.0));
     } catch (e) {
-      print('设置音量失败 $id: $e');
+      debugPrint('设置音量失败 $id: $e');
     }
   }
   
@@ -269,7 +268,7 @@ class AudioPlayerService extends GetxService {
         enabled ? ReleaseMode.loop : ReleaseMode.stop
       );
     } catch (e) {
-      print('设置循环模式失败 $id: $e');
+      debugPrint('设置循环模式失败 $id: $e');
     }
   }
   
@@ -281,7 +280,7 @@ class AudioPlayerService extends GetxService {
     try {
       await player.seek(position);
     } catch (e) {
-      print('跳转位置失败 $id: $e');
+      debugPrint('跳转位置失败 $id: $e');
     }
   }
   
@@ -291,9 +290,9 @@ class AudioPlayerService extends GetxService {
     if (player == null) return null;
     
     try {
-      return await player.state;
+      return player.state;
     } catch (e) {
-      print('获取状态失败 $id: $e');
+      debugPrint('获取状态失败 $id: $e');
       return null;
     }
   }
@@ -323,7 +322,6 @@ class AudioPlayerService extends GetxService {
   
   // 释放所有资源
   void disposeAll() {
-    _isDisposed = true;
     for (final player in _players.values) {
       player.dispose();
     }
@@ -393,10 +391,10 @@ class SoundMixerController extends GetxController {
                 key.endsWith('.m4a') || key.endsWith('.aac'));
       }).toList();
 
-      print('找到 ${soundFiles.length} 个音频文件');
+      debugPrint('找到 ${soundFiles.length} 个音频文件');
 
       if (soundFiles.isEmpty) {
-        print('警告: 没有找到音频文件');
+        debugPrint('警告: 没有找到音频文件');
         _loadDefaultSounds();
         return;
       }
@@ -406,7 +404,7 @@ class SoundMixerController extends GetxController {
       
       for (final filePath in soundFiles) {
         // 文件路径示例: assets/sounds/ambient/rain.mp3
-        print('处理文件: $filePath');
+        debugPrint('处理文件: $filePath');
 
         // 提取路径各部分，尝试找到'sounds'目录后面的子文件夹作为分类
         final parts = filePath.split('/');
@@ -430,7 +428,7 @@ class SoundMixerController extends GetxController {
             : fileName;
 
         // 生成唯一ID（包含分类）
-        final id = '${categoryName}_${nameWithoutExt}'
+        final id = '${categoryName}_$nameWithoutExt'
             .replaceAll(' ', '_')
             .replaceAll(RegExp(r'[^\w\u4e00-\u9fff]'), '')
             .toLowerCase();
@@ -442,8 +440,8 @@ class SoundMixerController extends GetxController {
         // 将文件夹名映射到 SoundCategory（从Folder名创建枚举）
         final category = SoundCategory.fromFolderName(categoryName);
 
-        print('添加声音: $displayName  分类: $categoryName -> $category');
-        print('Asset路径: $filePath');
+        // debugPrint('添加声音: $displayName  分类: $categoryName -> $category');
+        // debugPrint('Asset路径: $filePath');
 
         sounds.add(SoundItem(
           id: id,
@@ -456,17 +454,17 @@ class SoundMixerController extends GetxController {
       }
       
       availableSounds.assignAll(sounds);
-      print('成功加载 ${sounds.length} 个声音');
+      debugPrint('成功加载 ${sounds.length} 个声音');
       
     } catch (e, stackTrace) {
       try {
         final data = await rootBundle.load('assets/sounds/nature/water-stream.mp3');
-        print('✅ 声音文件加载成功: ${data.lengthInBytes} bytes');
+        debugPrint('✅ 声音文件加载成功: ${data.lengthInBytes} bytes');
       } catch (e) {
-        print('❌ 声音文件加载失败: $e');
+        debugPrint('❌ 声音文件加载失败: $e');
       }
-      print('加载声音文件失败: $e');
-      print('堆栈: $stackTrace');
+      debugPrint('加载声音文件失败: $e');
+      debugPrint('堆栈: $stackTrace');
       _loadDefaultSounds();
     } finally {
       isLoading.value = false;
@@ -577,7 +575,7 @@ class SoundMixerController extends GetxController {
       
       update();
     } catch (e) {
-      print('切换声音状态失败: $e');
+      debugPrint('切换声音状态失败: $e');
     }
   }
   

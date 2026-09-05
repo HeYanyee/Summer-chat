@@ -7,6 +7,8 @@ import 'services/storage_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import '../services/api_service.dart';
 import '../services/voice_service.dart';
+import '../services/timer_service.dart';
+import '../services/notification_service.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 
@@ -25,6 +27,11 @@ Future<void> main() async {
   final toolStorage = ToolStorageService();
   await toolStorage.initialize();
   ToolsService().initialize();
+  // 恢复持久化的定时器（AI set_timer 跨重启调度）
+  await TimerService().initialize();
+  // 初始化本地通知并请求权限（定时器后台触发时系统提醒）
+  await NotificationService().initialize();
+  await NotificationService().requestPermissions();
   WidgetsFlutterBinding.ensureInitialized(); 
   
   // 确保在应用退出时关闭数据库
@@ -49,7 +56,7 @@ Future<void> main() async {
         Provider<ApiService>.value(value: apiService),
         Provider<VoiceService>.value(value: voiceService),
         // 添加数据库状态监听器
-        ChangeNotifierProvider(create: (_) => DatabaseStateNotifier()),
+        ChangeNotifierProvider(create: (_) => databaseStateNotifier),
       ],
       child: const MyApp(),
     ),
@@ -62,7 +69,7 @@ class AppLifecycleObserver with WidgetsBindingObserver {
     switch (state) {
       case AppLifecycleState.resumed:
         // 应用回到前台 - 确保数据库连接正常
-        DatabaseStateNotifier().markDatabaseAvailable();
+        databaseStateNotifier.markDatabaseAvailable();
         break;
       case AppLifecycleState.inactive:
         // 应用处于非活动状态
@@ -97,6 +104,9 @@ class DatabaseStateNotifier with ChangeNotifier {
     notifyListeners();
   }
 }
+
+/// 全局单例，保证生命周期观察者与 Provider 操作的是同一个实例
+final DatabaseStateNotifier databaseStateNotifier = DatabaseStateNotifier();
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
@@ -128,6 +138,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       // 处理初始化错误
       debugPrint('数据库初始化错误: $e');
       // 标记数据库不可用
+      if (!mounted) return;
       Provider.of<DatabaseStateNotifier>(context, listen: false).markDatabaseUnavailable();
     }
   }
@@ -274,7 +285,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                   onPressed: () {
                     // 尝试重新连接数据库
                     Provider.of<DatabaseStateNotifier>(context, listen: false)
-                      ..markDatabaseUnavailable();
+                        .markDatabaseUnavailable();
                     
                     IsarStorageService.reset();
                     

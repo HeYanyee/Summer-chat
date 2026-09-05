@@ -1,7 +1,6 @@
 import 'dart:io';
 
-import 'package:tos/enum.dart';
-import 'package:tos/exception.dart';
+import 'package:flutter/foundation.dart';
 import 'package:tos/tos.dart';
 import '../services/storage_service.dart';
 import '../utils/constants.dart';
@@ -44,7 +43,7 @@ class TosPresignUtils {
       expires: expires,
       dateTimeStr: dateTimeStr,
     );
-    final canonicalHeaders = 'host:${bucketName}.$endpoint\n';
+    final canonicalHeaders = 'host:$bucketName.$endpoint\n';
     final signedHeaders = 'host';
 
     final canonicalRequest = [
@@ -77,7 +76,7 @@ class TosPresignUtils {
 
     // 5. 拼接预签名URL
     final encodedPath = _encodePath(objectKey);
-    final baseUrl = 'https://${bucketName}.$endpoint/$encodedPath';
+    final baseUrl = 'https://$bucketName.$endpoint/$encodedPath';
     final queryParams = '$canonicalQueryParams&X-Tos-Signature=$signature';
     return '$baseUrl?$queryParams';
   }
@@ -169,9 +168,9 @@ class TosService {
         .build();
     String name = '';
     var output = await client.listBuckets(ListBucketsInput());
-    print(output.requestId);
+    debugPrint(output.requestId);
     for(var bucket in output.buckets){
-        print(bucket.name);
+        debugPrint(bucket.name);
         name= bucket.name;
     }
     client.close();
@@ -232,6 +231,28 @@ class TosService {
   } catch (e) {
     throw Exception('生成预签名URL失败: $e');
   }
+  }
+
+  /// 列出云端指定前缀（文件夹）下的所有对象key
+  static Future<List<String>> listFiles(String prefix) async {
+    final tosConfig = await IsarStorageService.getTosConfig();
+    if (tosConfig == null) {
+      throw Exception('TOS配置未设置，请先配置TOS服务');
+    }
+    TosClient client = TosClientBuilder()
+        .ak(tosConfig.ak)
+        .sk(tosConfig.sk)
+        .region(TosConstants.region)
+        .endpoint(TosConstants.endpoint)
+        .build();
+    try {
+      final output = await client.listObjects(
+        ListObjectsInput(tosConfig.bucket, prefix),
+      );
+      return output.contents.map((obj) => obj.key).toList();
+    } finally {
+      client.close();
+    }
   }
 
   static Future<String> uploadFileAndGetUrl(String filePath, {String? fileKey=''}) async {

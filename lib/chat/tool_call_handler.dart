@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:summer/models/chat_message.dart';
 import 'package:summer/models/chat_session.dart';
 import 'package:summer/models/tool.dart';
+import 'package:summer/services/timer_service.dart';
 import 'package:summer/services/tools_service.dart';
 import 'dart:developer' as developer;
 
@@ -114,8 +115,11 @@ class ToolCallHandler {
       toolRound.results = resultInfos;
       toolRound.duration = DateTime.now().difference(toolRound.timestamp);
       
-      // 6. 将工具结果添加到上下文（创建内部消息，但不显示在UI）
-      await _addToolResultsToContext(resultInfos);
+      // 6. 将工具调用与结果加入上下文（创建内部消息，不显示在UI）：
+      //    先存 assistant(tool_calls) 消息，再存 tool 结果消息，
+      //    与 OpenAI/DeepSeek 工具调用协议一致（tool_call_id 必须能
+      //    匹配到上下文中的 assistant tool_calls）
+      await _addToolResultsToContext(toolCallInfos, resultInfos);
       
       // 7. 更新UI（显示工具调用完成）
       await onToolSessionUpdate(toolSession);
@@ -191,6 +195,17 @@ class ToolCallHandler {
     // 并发执行所有工具
     final futures = toolCallsForExecution.map((toolCall) async {
       try {
+        // 定时器工具特殊处理：需要注入当前会话 id（定时器到期后
+        // 向该会话主动发送消息），通用处理器拿不到会话上下文
+        if (toolCall.name == 'set_timer') {
+          final result = await _handleSetTimerTool(toolCall.arguments);
+          return ToolResponse(
+            toolCallId: toolCall.id,
+            content: result,
+            isError: false,
+          );
+        }
+
         final responses = await ToolsService.executeToolCalls([toolCall]);
         
         return responses.first;
@@ -206,32 +221,131 @@ class ToolCallHandler {
     
     return await Future.wait(futures);
   }
+
+  /// 处理 set_timer 工具调用（注入当前会话 id）
+  Future<String> _handleSetTimerTool(Map<String, dynamic> args) async {
+    final message = args['message'] as String? ?? '';
+    final triggerTime = args['trigger_time'] as String?;
+    final delaySeconds = (args['delay_seconds'] as num?)?.toInt() ?? 0;
+    final delayMinutes = (args['delay_minutes'] as num?)?.toInt() ?? 0;
+
+    Duration delay;
+    if (triggerTime != null && triggerTime.trim().isNotEmpty) {
+      // 绝对时间触发（优先）
+      final parsed = _parseTriggerTime(triggerTime.trim());
+      if (parsed == null) {
+        return '定时器设置失败：无法解析 trigger_time "$triggerTime"，'
+            '请使用 HH:MM（如 14:30）或 YYYY-MM-DD HH:MM（如 2026-08-17 14:30）格式';
+      }
+      delay = parsed.difference(DateTime.now());
+      if (delay <= Duration.zero) {
+        return '定时器设置失败：trigger_time "$triggerTime" 已过，请设置未来的时间'
+            '（可先调用 get_current_time 获取当前时间）';
+      }
+    } else {
+      delay = Duration(seconds: delaySeconds + delayMinutes * 60);
+    }
+
+    return TimerService().setTimer(
+      sessionId: session.id,
+      message: message,
+      delay: delay,
+    );
+  }
+
+  /// 解析绝对触发时间：
+  /// - HH:MM：当天该时刻，已过则顺延到次日
+  /// - YYYY-MM-DD HH:MM / YYYY-MM-DDTHH:MM：指定日期时间
+  /// - ISO 8601 完整时间戳（兜底）
+  DateTime? _parseTriggerTime(String raw) {
+    final now = DateTime.now();
+
+    // 1. HH:MM
+    final hm = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(raw);
+    if (hm != null) {
+      final hour = int.tryParse(hm.group(1)!);
+      final minute = int.tryParse(hm.group(2)!);
+      if (hour == null || minute == null ||
+          hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+        return null;
+      }
+      var t = DateTime(now.year, now.month, now.day, hour, minute);
+      if (!t.isAfter(now)) {
+        t = t.add(const Duration(days: 1)); // 已过 → 顺延到次日
+      }
+      return t;
+    }
+
+    // 2. YYYY-MM-DD HH:MM（允许 T 分隔）
+    final full = RegExp(
+      r'^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})$',
+    ).firstMatch(raw);
+    if (full != null) {
+      return DateTime.tryParse(raw.replaceFirst(' ', 'T'));
+    }
+
+    // 3. ISO 8601 兜底
+    return DateTime.tryParse(raw);
+  }
   
-  /// 将工具结果添加到上下文（创建内部消息，不显示在UI）
-  Future<void> _addToolResultsToContext(List<ToolResultInfo> results) async {
+  /// 将工具调用与结果加入上下文（创建内部消息，不显示在UI）：
+  /// 1. 先为每个工具调用创建 assistant(tool_calls) 消息；
+  /// 2. 再为每个结果创建 role=tool 消息（content 为纯文本，便于模型理解）。
+  /// 与 OpenAI/DeepSeek 工具调用协议保持一致。
+  ///
+  /// 注意：内部消息 id 一律传 0，由 saveMessage 的 autoIncrement 分配——
+  /// 手工生成微秒时间戳在快速连续创建多条消息时可能重复，导致
+  /// put 覆盖而丢失 assistant(tool_calls)（引发 API 400）。
+  Future<void> _addToolResultsToContext(
+    List<ToolCallInfo> toolCalls,
+    List<ToolResultInfo> results,
+  ) async {
+    // 1. assistant(tool_calls) 消息（先创建，时间戳更早，上下文顺序正确）
+    for (final info in toolCalls) {
+      final callMsg = ChatMessage.createToolCallMessage(
+        id: 0, // saveMessage 自动分配唯一 id
+        sessionId: session.id,
+        toolCallId: info.id,
+        toolName: info.name,
+        arguments: info.arguments,
+      );
+      callMsg.isHidden = true; // 不在UI显示
+      await onMessageAdded(callMsg);
+    }
+
+    // 2. tool 结果消息（纯文本 content）
     for (final result in results) {
-      // 创建内部工具结果消息
-      final internalMsg = ChatMessage()
-        ..id = '${DateTime.now().millisecondsSinceEpoch}_${result.toolCallId}'
+      final content = result.success
+          ? _resultToPlainText(result.result)
+          : '错误: ${result.error ?? result.result}';
+      final internalMsg = ChatMessage(0)
         ..sessionId = session.id
         ..role = 'tool'
-        ..content = jsonEncode({
-          'result': result.result,
-          'success': result.success,
-          'error': result.error,
-        })
+        ..content = content
         ..toolCallId = result.toolCallId
-        ..isHidden = true  // 标记为隐藏，不在UI显示
+        ..isHidden = true // 标记为隐藏，不在UI显示
         ..timestamp = DateTime.now();
-      
+
       await onMessageAdded(internalMsg);
+    }
+  }
+
+  /// 工具结果转纯文本（字符串直接使用，其他类型 JSON 序列化）
+  String _resultToPlainText(dynamic result) {
+    if (result == null) return 'null';
+    if (result is String) return result;
+    if (result is num || result is bool) return result.toString();
+    try {
+      return jsonEncode(result);
+    } catch (_) {
+      return result.toString();
     }
   }
   
   /// 创建隐藏的工具消息（用于调试）
   Future<void> _createHiddenToolMessage(ToolResponse response) async {
-    final debugMsg = ChatMessage()
-      ..id = '${DateTime.now().millisecondsSinceEpoch}_debug_${response.toolCallId}'
+    final debugMsg = ChatMessage(0)
+      ..id = DateTime.now().millisecondsSinceEpoch
       ..sessionId = session.id
       ..role = 'tool'
       ..content = response.content
@@ -244,8 +358,8 @@ class ToolCallHandler {
   
   /// 创建工具调用超时提示消息
   ChatMessage createTimeoutNotice() {
-    return ChatMessage()
-      ..id = DateTime.now().millisecondsSinceEpoch.toString()
+    return ChatMessage(0)
+      ..id = DateTime.now().millisecondsSinceEpoch
       ..sessionId = session.id
       ..role = 'notice'
       ..content = '工具调用次数过多，已自动停止'

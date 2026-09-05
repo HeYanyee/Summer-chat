@@ -34,7 +34,7 @@ class ToolsManagePage extends StatelessWidget {
   Future<void> _testFunction() async {
     // 这里可以放置一些测试代码，比如调用工具服务的函数，或者打印一些信息
     LocationResult result = await LocationService.getLocation();
-    print(result);  // 输出结果
+    debugPrint(result.toString());  // 输出结果
   }
 }
 

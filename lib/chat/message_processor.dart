@@ -145,7 +145,12 @@ class MessageProcessor {
   }
   
   /// 判断消息是否应该包含在上下文中
+  /// 排除正在生成中的空占位消息（如重新生成时的占位符，此时内容尚未生成，
+  /// 不应把"要重新生成的这条消息"本身传给模型）
   bool _shouldIncludeMessage(ChatMessage msg) {
+    if (msg.role == 'assistant' && msg.content.isEmpty && msg.toolCallId == null) {
+      return false;
+    }
     return msg.versionGroup == null || msg.isChosen;
   }
   

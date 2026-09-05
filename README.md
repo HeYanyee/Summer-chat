@@ -123,11 +123,9 @@ flutter build apk --debug
 <div align="center">
   <table>
     <tr>
-      <td><img src="screenshots/陪伴主页.jpg" width="180" alt="陪伴主页"/></td>
       <td><img src="screenshots/白噪音混合器.jpg" width="180" alt="白噪音混合器"/></td>
     </tr>
     <tr align="center">
-      <td>🌅 陪伴主页</td>
       <td>🎵 白噪音混合器</td>
     </tr>
   </table>

@@ -8,10 +8,10 @@ import 'dart:io';
 class CharacterConfigPage extends StatefulWidget {
   final CharacterCard? initialCharacter;
 
-  const CharacterConfigPage({Key? key,this.initialCharacter}) : super(key: key); // 移除参数
+  const CharacterConfigPage({super.key, this.initialCharacter}); // 移除参数
 
   @override
-  _CharacterConfigPageState createState() => _CharacterConfigPageState();
+  State<CharacterConfigPage> createState() => _CharacterConfigPageState();
 }
 
 class _CharacterConfigPageState extends State<CharacterConfigPage> {
@@ -27,7 +27,8 @@ class _CharacterConfigPageState extends State<CharacterConfigPage> {
   CharacterCard? _currentCharacter; // 当前选中的角色
 
   bool get _isExistingCharacter {
-    return _currentCharacter?.session.value != null;
+    // session 为 int（0 表示尚未创建会话）
+    return _currentCharacter != null && _currentCharacter!.session != 0;
   }
 
   @override
@@ -115,7 +116,7 @@ class _CharacterConfigPageState extends State<CharacterConfigPage> {
     }
     
     // 创建更新后的角色卡
-    final updatedCard = CharacterCard()
+    final updatedCard = CharacterCard(0)
       ..id = _currentCharacter!.id
       ..name = name
       ..description = _descController.text
@@ -126,24 +127,24 @@ class _CharacterConfigPageState extends State<CharacterConfigPage> {
     
     // 保存到数据库
     try {
-      final savedCard = await IsarStorageService.saveCharacterCard(updatedCard);
+      await IsarStorageService.saveCharacterCard(updatedCard);
       
       // 更新当前角色引用
       setState(() {
-        _currentCharacter = savedCard;
+        _currentCharacter = updatedCard;
         
         // 更新列表中的角色
-        final index = _allCharacters.indexWhere((c) => c.id == savedCard.id);
+        final index = _allCharacters.indexWhere((c) => c.id == updatedCard.id);
         if (index != -1) {
-          _allCharacters[index] = savedCard;
+          _allCharacters[index] = updatedCard;
         } else {
-          _allCharacters.add(savedCard);
+          _allCharacters.add(updatedCard);
         }
       });
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('"${savedCard.name}" 已保存')),
+          SnackBar(content: Text('"${updatedCard.name}" 已保存')),
         );
       }
     } catch (e) {
@@ -162,7 +163,7 @@ class _CharacterConfigPageState extends State<CharacterConfigPage> {
 
   void _createNewCharacter() async {
     // 创建临时角色
-    final newCharacter = CharacterCard()
+    final newCharacter = CharacterCard(0)
       ..name = ""
       ..description = ""
       ..longMemory = ""
@@ -249,7 +250,7 @@ class _CharacterConfigPageState extends State<CharacterConfigPage> {
                   child: ListTile(
                     leading: character.avatar != null 
                       ? CircleAvatar(backgroundImage: NetworkImage(character.avatar!))
-                      : const CircleAvatar(child: Icon(Icons.person), backgroundColor: AppColors.primary),
+                      : const CircleAvatar(backgroundColor: AppColors.primary, child: Icon(Icons.person)),
                     title: Text(character.name),
                     subtitle: character.shortDescription != null
                       ? Text(character.shortDescription!, overflow: TextOverflow.ellipsis)
@@ -575,6 +576,7 @@ class _CharacterConfigPageState extends State<CharacterConfigPage> {
             context: context,
           );
         } catch (e) {
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('导出失败: $e')),
           );
