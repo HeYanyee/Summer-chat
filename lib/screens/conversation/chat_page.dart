@@ -344,7 +344,6 @@ class _ChatPageState extends State<ChatPage> {
                           child: ChatMenu(
                             onEmoji: _toggleEmojiPicker,
                             onImage: _showImageUploadDialog, // 直接传递方法
-                            onFile: () => debugPrint("文件上传"),
                             onVoice: () => debugPrint("语音输入"),
                           ),
                         ),

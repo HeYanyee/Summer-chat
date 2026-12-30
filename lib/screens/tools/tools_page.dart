@@ -3,6 +3,8 @@ import '../../utils/constants.dart';
 import 'api_config_page.dart'; 
 import 'character_config_page.dart';
 import 'notes_manage_page.dart';
+import 'robot_manage_page.dart';
+import 'schedule_page.dart';
 import 'timer_manage_page.dart';
 import 'tts_config_page.dart';
 import 'wallpaper_config_page.dart';
@@ -49,6 +51,25 @@ class ToolsPage extends StatelessWidget {
             child: ListTile(
               tileColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              leading: const Icon(Icons.smart_toy, color: AppColors.info),
+              title: const Text(
+                '机器人管理',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const RobotManagePage()),
+                );
+              },
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: ListTile(
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               leading: const Icon(Icons.book, color: AppColors.info),
               title: const Text(
                 '笔记管理',
@@ -79,6 +100,26 @@ class ToolsPage extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const TimerManagePage()),
+                );
+              },
+            ),
+          ),
+          // 日程（日历 + 日程管理）
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            child: ListTile(
+              tileColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              leading: const Icon(Icons.calendar_month, color: AppColors.info),
+              title: const Text(
+                '日程',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+              ),
+              trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SchedulePage()),
                 );
               },
             ),
@@ -190,8 +231,8 @@ class ToolsPage extends StatelessWidget {
                 showAboutDialog(
                   context: context,
                   applicationName: 'Summer App',
-                  applicationVersion: '1.0.0',
-                  applicationLegalese: '© 2025 Summer Team',
+                  applicationVersion: '1.4.0',
+                  applicationLegalese: '© 2027 Summer Team',
                 );
               },
             ),

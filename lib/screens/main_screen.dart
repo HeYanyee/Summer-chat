@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../screens/characters/c_list_page.dart';
 import '../screens/conversation/list_page.dart';
 import '../screens/home/home_page.dart';
+import '../screens/home/companion_controller.dart';
 import '../screens/tools/tools_page.dart';
+import '../services/proactive_debug_log.dart';
+import '../services/proactive_message_service.dart';
 import '../utils/constants.dart';
-
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -13,16 +18,69 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with RouteAware {
   int _currentIndex = 2; // 默认选中主页
+  bool _routeVisible = true;
+  bool _routeSubscribed = false;
 
   // 页面列表，对应底部导航栏的每一项
   final List<Widget> _pages = const [
-    CharacterListPage(), 
+    CharacterListPage(),
     ConversationPage(),
     HomePage(),
     ToolsPage(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _notifyCompanionPageVisibility();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_routeSubscribed) return;
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      proactiveRouteObserver.subscribe(this, route);
+      _routeSubscribed = true;
+    }
+  }
+
+  @override
+  void didPushNext() {
+    _routeVisible = false;
+    _notifyCompanionPageVisibility();
+  }
+
+  @override
+  void didPopNext() {
+    _routeVisible = true;
+    _notifyCompanionPageVisibility();
+  }
+
+  void _notifyCompanionPageVisibility() {
+    ProactiveDebugLog.instance.add(
+      'MainScreen 可见性通知：Tab=$_currentIndex（陪伴Tab=${_currentIndex == 2}），'
+      '主页面路由在最上层=$_routeVisible',
+    );
+    unawaited(
+      ProactiveMessageService().setCompanionPageVisible(
+        _currentIndex == 2 && _routeVisible,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    if (_routeSubscribed) {
+      proactiveRouteObserver.unsubscribe(this);
+      _routeSubscribed = false;
+    }
+    unawaited(ProactiveMessageService().setCompanionPageVisible(false));
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,10 +112,22 @@ class _MainScreenState extends State<MainScreen> {
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex, // 当前选中的索引
-          onTap: (index) => setState(() => _currentIndex = index), // 切换页面
+          onTap: (index) {
+            setState(() => _currentIndex = index);
+            _notifyCompanionPageVisibility();
+            // 从角色/会话等 Tab 回到陪伴页时主动重读消息，作为 Isar
+            // watch 事件的兜底，避免角色聊天页的新消息未及时出现。
+            if (index == 2 && Get.isRegistered<CompanionController>()) {
+              unawaited(
+                Get.find<CompanionController>().refreshMessagesFromStorage(),
+              );
+            }
+          },
           backgroundColor: Theme.of(context).colorScheme.surface, // 背景色
           selectedItemColor: Theme.of(context).primaryColor, // 选中项颜色
-          unselectedItemColor: Theme.of(context).colorScheme.secondary, // 未选中项颜色
+          unselectedItemColor: Theme.of(
+            context,
+          ).colorScheme.secondary, // 未选中项颜色
           type: BottomNavigationBarType.fixed, // 固定类型
           elevation: 0, // 无阴影
           showUnselectedLabels: false, // 不显示未选中项文字

@@ -2,6 +2,7 @@ import 'package:isar_plus/isar_plus.dart';
 import 'chat_message.dart';
 import 'character_card.dart';
 import '../services/storage_service.dart';
+import '../utils/constants.dart';
 
 part 'chat_session.g.dart';
 
@@ -34,6 +35,13 @@ class ChatSession {
   late int maxTokens; // 最大生成token数
   late bool includeThinking; // 是否包含思考内容
 
+  /// 新会话默认选择当前模型支持列表中的第一个模型。
+  /// 避免新会话保留“暂未设置”导致第一次发送消息时提示 API 未配置。
+  static String get defaultApiSource =>
+      ApiConstants.defaultModels.isNotEmpty
+          ? ApiConstants.defaultModels.keys.first
+          : "暂未设置";
+
   // 构造函数设置默认值
   ChatSession({
     this.id = 0,
@@ -54,7 +62,12 @@ class ChatSession {
     this.isCharacterSession = false,
     this.enabledTools = false,
     this.includeThinking = false,
-  }) ;
+  }) {
+    // 未显式指定模型的新会话使用当前支持列表中的第一个模型。
+    if (apiSource == "暂未设置") {
+      apiSource = defaultApiSource;
+    }
+  }
   
   Future<void> updateLastMessage(ChatMessage lastMsg) async {
     final isar = await IsarStorageService.database;
@@ -264,6 +277,4 @@ class ChatSession {
   return newSession;
 }
 }
-
-
 

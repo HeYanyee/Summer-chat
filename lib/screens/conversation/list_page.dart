@@ -48,8 +48,9 @@ class _ConversationPageState extends State<ConversationPage> {
   
   Future<void> _addSession() async {
     final newSession = ChatSession()
-      ..title = "新会话"
+      ..title = "新对话"
       ..systemPrompt = ""
+      ..apiSource = ChatSession.defaultApiSource
       ..messages.clear();
     await IsarStorageService.saveSessions([...sessions, newSession]);
   }

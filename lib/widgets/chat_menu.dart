@@ -4,15 +4,17 @@ import '../utils/constants.dart';
 class ChatMenu extends StatelessWidget {
   final VoidCallback onEmoji;
   final VoidCallback onImage;
-  final VoidCallback onFile;
   final VoidCallback onVoice;
+
+  /// 语音通话回调；为 null 时不显示“语音通话”按钮（如不支持语音通话的页面）
+  final VoidCallback? onCall;
 
   const ChatMenu({
     super.key,
     required this.onEmoji,
     required this.onImage,
-    required this.onFile,
     required this.onVoice,
+    this.onCall,
   });
 
   @override
@@ -47,33 +49,25 @@ class ChatMenu extends StatelessWidget {
                 onTap: onImage,
               ),
               _buildMenuItem(
-                icon: Icons.insert_drive_file_outlined,
-                label: "文件",
-                onTap: onFile,
+                icon: Icons.mic_none_outlined,
+                label: "录音",
+                onTap: onVoice,
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              // _buildMenuItem(
-              //   icon: Icons.mic_none_outlined,
-              //   label: "语音输入",
-              //   onTap: onVoice,
-              // ),
-              // _buildMenuItem(
-              //   icon: Icons.video_call_outlined,
-              //   label: "视频通话",
-              //   onTap: () {},
-              // ),
-              // _buildMenuItem(
-              //   icon: Icons.location_on_outlined,
-              //   label: "位置",
-              //   onTap: () {},
-              // ),
-            ],
-          ),
+          if (onCall != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildMenuItem(
+                  icon: Icons.call_outlined,
+                  label: "语音通话",
+                  onTap: onCall!,
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

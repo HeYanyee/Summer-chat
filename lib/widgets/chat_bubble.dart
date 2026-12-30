@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -7,6 +9,7 @@ import '../utils/constants.dart';
 import 'package:flutter/services.dart';
 import '../services/voice_service.dart';
 import '../services/message_parser.dart'; // 新增导入
+import 'audio_message_view.dart';
 
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
@@ -792,6 +795,80 @@ class ChatBubble extends StatelessWidget {
     );
   }
 
+  /// 从多媒体 JSON 内容里提取语音消息：(url, 时长毫秒, 说明文本)。
+  /// 兼容 input_audio（当前发送格式）与历史 audio_url；解析失败返回 null。
+  (String, int?, String)? _audioPayload(String raw) {
+    try {
+      final parsed = jsonDecode(raw);
+      if (parsed is! List) return null;
+      String? url;
+      int? durationMs;
+      final texts = <String>[];
+      for (final item in parsed) {
+        if (item is! Map) return null;
+        final type = item['type'];
+        final Map? audioMap = type == 'audio_url'
+            ? item['audio_url'] as Map?
+            : type == 'input_audio'
+                ? item['input_audio'] as Map?
+                : null;
+        if (audioMap != null) {
+          final u = audioMap['url'] as String?;
+          if (u == null || u.isEmpty) return null;
+          url = u;
+          final ms = (audioMap['duration_ms'] ?? item['duration_ms']) as num?;
+          if (ms != null) durationMs = ms.toInt();
+        } else if (type == 'text') {
+          final t = item['text'];
+          if (t is String && t.trim().isNotEmpty) texts.add(t.trim());
+        } else {
+          return null; // 混入图片等类型时按普通消息处理
+        }
+      }
+      if (url == null) return null;
+      return (url, durationMs, texts.join('\n'));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 多媒体消息（图片）JSON 列表 → 友好文本，如 "[图片]\n说明"。
+  /// 非多媒体 JSON 或解析失败返回 null（保持原样显示）。
+  String? _mediaFriendlyText(String raw) {
+    final trimmed = raw.trimLeft();
+    if (!trimmed.startsWith('[')) return null;
+    try {
+      final parsed = jsonDecode(raw);
+      if (parsed is! List) return null;
+      final labels = <String>[];
+      final texts = <String>[];
+      for (final item in parsed) {
+        if (item is! Map) return null;
+        final type = item['type'];
+        if (type == 'image_url') {
+          labels.add('[图片]');
+        } else if (type == 'input_audio') {
+          labels.add('[语音]');
+        } else if (type == 'text') {
+          final t = item['text'];
+          if (t is String && t.trim().isNotEmpty) texts.add(t.trim());
+        } else {
+          return null;
+        }
+      }
+      if (labels.isEmpty && texts.isEmpty) return null;
+      final sb = StringBuffer();
+      if (labels.isNotEmpty) sb.write(labels.join(' '));
+      if (texts.isNotEmpty) {
+        if (sb.isNotEmpty) sb.write('\n');
+        sb.write(texts.join('\n'));
+      }
+      return sb.toString();
+    } catch (_) {
+      return null;
+    }
+  }
+
   Widget _buildContent(
     BuildContext context,
     Color textColor,
@@ -802,11 +879,42 @@ class ChatBubble extends StatelessWidget {
 
     switch (role) {
       case 'user':
+        // 语音消息：渲染可重播的语音条 + 可选说明
+        final audio = _audioPayload(message.content);
+        if (audio != null) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AudioMessageView(
+                url: audio.$1,
+                durationMs: audio.$2,
+                foreground: textColor,
+              ),
+              if (audio.$3.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    audio.$3,
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: fontSize - 1,
+                      fontWeight: FontWeight.w300,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        }
         String content = message.content;
         final reg = RegExp(r'^\{.*?text:(.*)\}$', dotAll: true);
         final match = reg.firstMatch(content);
         if (match != null) {
           content = match.group(1)!.trim();
+        } else {
+          // 多媒体消息（图片）：JSON 列表转友好文本显示
+          final friendly = _mediaFriendlyText(content);
+          if (friendly != null) content = friendly;
         }
         return Text(
           content,

@@ -16,14 +16,10 @@ class ApiConfig {
   /// TTS 音色 ID（仅 type == 'tts' 时使用）
   String? voiceId;
 
-  /// 用于把旧版本或者不同写法的模型名规范化
-  static String normalizeModelName(String name) {
-    // 若name不在defaultModels的值中，则尝试替换旧名称
-    if (!ApiConstants.defaultModels.containsKey(name)) {
-      return '豆包1.8（思考关闭）';
-    }
-    return name;
-  }
+  /// 当前版本是否仍支持这个聊天模型（modelName 保存的是显示名）。
+  /// 不再把已下线的旧模型映射到替代模型；不受支持的旧配置由存储层删除。
+  static bool isSupportedChatModelName(String name) =>
+      ApiConstants.defaultModels.containsKey(name);
 
   ApiConfig({
     this.id = 0,
@@ -53,8 +49,7 @@ class ApiConfig {
       return ApiConstants.ttsModels[modelName] ??
           (ApiConstants.ttsModels.containsValue(modelName) ? modelName : '');
     }
-    final name = normalizeModelName(modelName);
-    return ApiConstants.defaultModels[name] ?? '';
+    return ApiConstants.defaultModels[modelName] ?? '';
   }
 
   /// JSON 序列化/反序列化辅助

@@ -1,218 +1,203 @@
-# ☀️ 夏至 (Summer Chat)
+# 夏至 · Summer
 
-> 一款轻量、智能、可自定义的 AI 聊天应用
+夏至（Summer）是一款基于 Flutter 的 AI 陪伴应用：把 **Live2D 角色、角色聊天、语音合成与口型、工具调用、主动联系、日程/笔记、白噪音与机器人控制** 放在同一个本地应用中。
 
-<div align="center">
-  
-![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=flat-square&logo=flutter)
-![Dart](https://img.shields.io/badge/Dart-3.x-0175C2?style=flat-square&logo=dart)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
-![Version](https://img.shields.io/badge/Version-1.0.0-blue?style=flat-square)
-![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android)
+> 当前版本：`1.4.0` · 主要面向 Android 真机验证。仓库保留了 Flutter 的其他平台目录，但不同平台对 Live2D、通知、蓝牙等原生能力的支持程度可能不同。
 
-</div>
+仓库地址：<https://github.com/HeYanyee/summer>
 
 ---
 
-## 📖 项目简介
+## 功能特性
 
-**夏至 (Summer Chat)** 是一款基于 Flutter 开发的 AI 聊天应用，于 2026 年夏至这一天发布第一个版本。它不仅支持多模型 AI 对话，还提供了**自定义角色记忆**、**工具调用**、**白噪音陪伴**等特色功能，致力于为你打造一个专属的智能助手。
+### 陪伴页与 Live2D
 
-> 🌞 夏至已至，让 AI 陪伴你每一个夏天。
+- 陪伴页常驻 Live2D 角色，支持拖动、双指缩放和显示/隐藏；
+- 最近对话托盘与角色聊天页共享同一段会话历史，支持回复实时流式显示；
+- 展开对话托盘时会重新读取绑定角色卡、会话和消息，自动滚动到最新消息；
+- 支持图片/视频陪伴壁纸、白噪音/环境音/纯音乐面板；
+- Live2D 触摸区域采用归一化多边形坐标：
+  - 大区域：头、上半身、右手臂、左手臂；
+  - 头部细分：眼睛、脸颊、鼻子、嘴、耳朵；
+  - 上半身细分：脖子、胸口、胸部、肚子；
+  - 只在同一细分区域内点击/滑动时使用细分文案；跨细分区域会退化为「头」或「上半身」；离开大区域则本次触摸无效。
+
+### AI 对话与工具
+
+- 角色卡、角色聊天、会话管理；
+- 支持 DeepSeek 与豆包系列模型（通过各自的 API 配置）；
+- 流式回复、角色人设、上下文轮数等会话设置；
+- 角色聊天页和陪伴页都支持真实的工具调用循环（`tool_calls`）：
+  - 当前时间、计算器、位置、天气；
+  - 笔记、日程；
+  - 提醒/定时消息（`set_timer`）；
+  - DeepSeek 网页搜索与网页抓取（`web_search` / `web_fetch`）。
+- 网页搜索/抓取在 **工具 → API配置 → 网页工具 API 配置** 中使用单独的 DeepSeek API Key，不会复用聊天或 TTS 的 Key。
+
+### 语音与口型
+
+- 支持 MiniMax 与豆包 TTS；
+- 普通对话回复与主动消息都支持自动朗读；
+- 可选实时元音口型（基于 MFCC 和元音模板）：
+  - 在 **工具 → TTS 配置 → 元音口型校准** 中校准当前音色；
+  - 模板按「提供商 + 模型 + 音色」分别缓存，切换音色后自动失效；
+  - 没有校准模板时仍可普通朗读，并回退到 Live2D Talk 口型动作。
+- 自动朗读跟随角色卡的「自动朗读AI回复」开关；主动消息在 App 可见（含浮窗/多窗口失焦）时也会自动朗读。
+
+### 主动联系（真人感）
+
+- 在 **陪伴设置 → 每日主动联系** 中开启：
+  - 每天随机 `x` 个时间点（`x ≤ 5`）触发 AI 决策；
+  - 可触发时间为 `00:00～24:00`；
+  - 错过的已排期时间点会在下次启动/恢复时补发，并有确定性消息 ID 防止重复补发；
+- 当用户持续停留在陪伴页且没有切换 Tab/页面时：
+  - 超过 5 分钟后进入空闲触发循环，每随机 5～10 分钟触发一次 AI 决策；
+  - 离开陪伴页、切到后台、发送消息或 AI 正在生成回复时暂停并重新计时；
+  - App 可见但失焦（如手机浮窗/小窗，对应 `inactive`）时不会中断挂机计时；
+- 每次主动机会由 AI 结合最近对话、当前时间、当天已发送数量等决定是否发送；
+  - 开启工具时，AI 可以先调用搜索、天气等工具，再输出 JSON 决定是否发送；
+  - 采用临时上下文，决策提示和工具调用过程不会污染真实聊天记录；
+  - 发送成功后写入陪伴绑定的共享会话，并支持自动朗读；
+  - 应用完全在后台时不会自动朗读，可依靠通知得知有新消息；
+- 调试日志：**陪伴设置 → 主动联系 → 查看调试日志**，可查看计时开始/取消、随机等待时长、AI 决策结果与工具调用记录。
+
+### 工具与机器人
+
+- 笔记管理、日程、定时器管理；
+- 角色卡配置、API 配置、TTS 配置、陪伴壁纸设置；
+- 本地人脸管理/识别（离线人脸检测）；
+- SummerRobot 机器人：BLE 连接、相机画面、移动/转向/传感器命令，协议见 [docs/robot_command_protocol.md](docs/robot_command_protocol.md)。
 
 ---
 
-## ✨ 核心特性
+## 运行环境
 
-### 🤖 智能对话
-- **自定义 AI 角色**：创建专属角色，支持角色记忆和工具调用（天气查询、笔记等）
-- **灵活对话模式**：使用任意已创建的角色快速开启对话，或直接进入普通聊天
-- **多 API 支持**：内置 DeepSeek、豆包等多个模型，支持自定义扩展
-
-### 🎵 陪伴模式
-- **白噪音混合器**：多种音效自由组合，打造沉浸式氛围
-- **自定义壁纸**：支持图片或视频作为陪伴壁纸
-
-### 🔧 工具集成
-- **天气查询**：基于高德地图 API 的实时天气
-- **笔记功能**：快速记录灵感与想法
-- **云端存储**：支持火山引擎 TOS 对象存储，数据随行
-
-### 🔐 隐私安全
-- 所有 API 密钥**本地存储**，不上传服务器
-- 开源透明，可自行审计
+- Flutter **3.44.x**（当前开发环境为 3.44.9）
+- Dart SDK `^3.11.5`（见 `pubspec.yaml`）
+- Android SDK / Java 17；日常开发与真机测试主要为 Android
+- Windows 桌面运行时需要较新的 **Microsoft Visual C++ 2015-2022 Redistributable (x64)**。
+  若启动时出现 `0xC0000005 (ACCESS_VIOLATION)` 且指向 `MSVCP140.dll`，请安装最新版运行库，
+  或把 Visual Studio 的 `Microsoft.VC143.CRT` 下的 DLL 放到构建产物 EXE 同目录。
 
 ---
 
-## 🚀 快速开始
+## 快速开始
 
-### 环境要求
-- Flutter 3.x 及以上
-- Dart 3.x 及以上
-- Android Studio / VS Code
-
-### 安装步骤
-
-```bash
-# 1. 克隆项目
-git clone https://github.com/HeYanyee/Summer-chat.git
-cd Summer-chat
-
-# 2. 获取依赖
+```powershell
+git clone https://github.com/HeYanyee/summer.git
+cd summer
 flutter pub get
-
-# 3. 运行应用（开发模式）
-flutter run
-
-# 4. 构建 Debug APK
-flutter build apk --debug
-# 输出路径：build/app/outputs/flutter-apk/app-debug.apk
+flutter run -d <device-id>
 ```
 
-### 直接下载
-你也可以直接下载 [已编译的 APK](build/app/outputs/flutter-apk/app-debug.apk) 进行安装体验。
+项目内含本地 Flutter 插件 `packages/flutter_live2d`，无需单独从远程拉取。
+
+构建安装包：
+
+```powershell
+# 调试包
+flutter build apk --debug
+
+# 通用 release 包
+flutter build apk --release
+
+# 按 CPU 架构拆分（建议发布到真机时使用）
+flutter build apk --release --split-per-abi
+```
+
+APK 默认输出目录：
+
+```text
+build/app/outputs/flutter-apk/
+```
+
+> 安装包体积说明：当前 `assets/sounds` 约 134 MB，再加上字体和多 ABI 原生库，通用 release 包约 280 MB、debug 包约 410 MB。正式分发建议使用 `--split-per-abi` 或 Android App Bundle，并在需要时压缩音频资源。
 
 ---
 
-## 📱 功能展示
+## 使用前配置
 
-### 1️⃣ 角色创建与对话
+1. **聊天 API**
+   - 打开 **工具 → API配置**，添加聊天配置并填入 API Key；
+   - 在会话设置中选择对应模型/API 配置；
+   - 支持 DeepSeek 与豆包模型，模型提供方需要能访问对应 API。
 
-<div align="center">
-  <table>
-    <tr>
-      <td><img src="screenshots/角色列表.jpg" width="180" alt="角色列表"/></td>
-      <td><img src="screenshots/角色对话界面.jpg" width="180" alt="角色对话界面"/></td>
-      <td><img src="screenshots/角色详细信息1.jpg" width="180" alt="角色详细信息1"/></td>
-      <td><img src="screenshots/角色详细信息2.jpg" width="180" alt="角色详细信息2"/></td>
-    </tr>
-    <tr align="center">
-      <td>📋 角色列表</td>
-      <td>💬 对话界面</td>
-      <td>📝 角色详情 1</td>
-      <td>📝 角色详情 2</td>
-    </tr>
-  </table>
-</div>
+2. **TTS**
+   - 打开 **工具 → TTS 配置**，选择 MiniMax 或豆包 TTS 提供商，填写 API Key、模型和音色并启用；
+   - 在 **元音口型校准** 中点击「校准当前音色」可合成并缓存当前音色的 5 个元音模板；
+   - 拥有模板后，陪伴页的自动朗读会使用实时元音口型；没有模板也能正常朗读。
 
-> **注**：当前版本中，"文件"功能暂不可用，后续将开放。
+3. **网页搜索/抓取**
+   - 打开 **工具 → API配置 → 网页工具 API 配置**，填写独立的 DeepSeek API Key；
+   - 角色聊天中打开角色卡的「启用工具」后，AI 可以调用 `web_search`/`web_fetch`；
+   - 陪伴页执行工具调用时复用同一会话的工具开关。
 
----
+4. **陪伴角色与主动消息**
+   - 在 **陪伴设置** 中绑定一个角色卡；
+   - 在角色卡设置里按需开启「启用工具」和「自动朗读AI回复」；
+   - 在陪伴设置里打开「每日主动联系」开关，可调节每天随机时间点数量（1～5）。
 
-### 2️⃣ 快速对话
-
-<div align="center">
-  <table>
-    <tr>
-      <td><img src="screenshots/对话列表.jpg" width="180" alt="对话列表"/></td>
-      <td><img src="screenshots/会话页.jpg" width="180" alt="会话页"/></td>
-      <td><img src="screenshots/会话设置.jpg" width="180" alt="会话设置"/></td>
-    </tr>
-    <tr align="center">
-      <td>📋 对话列表</td>
-      <td>💬 会话页面</td>
-      <td>⚙️ 会话设置</td>
-    </tr>
-  </table>
-</div>
+> 所有 API Key 都保存在设备本地数据库，请不要把包含密钥的导出文件、日志或数据库提交到公开仓库。第三方 API/TTS/工具服务可能产生费用，请留意各自计费规则。
 
 ---
 
-### 3️⃣ 陪伴模式与白噪音
+## 目录结构
 
-<div align="center">
-  <table>
-    <tr>
-      <td><img src="screenshots/白噪音混合器.jpg" width="180" alt="白噪音混合器"/></td>
-    </tr>
-    <tr align="center">
-      <td>🎵 白噪音混合器</td>
-    </tr>
-  </table>
-</div>
+```text
+lib/
+├── main.dart                         应用入口与全局初始化
+├── chat/                             消息处理、工具调用循环、版本与特殊命令
+├── models/                           Isar 数据模型（角色、会话、消息、笔记、日程等）
+├── screens/
+│   ├── home/                         陪伴页、Live2D、聊天条、主动消息设置
+│   ├── characters/                   角色卡与角色聊天
+│   ├── conversation/                 会话列表与普通聊天
+│   └── tools/                        API/TTS/角色/日程/笔记/机器人/壁纸等工具页
+├── services/
+│   ├── api_service.dart              聊天 API、流式响应、工具调用解析
+│   ├── storage_service.dart          Isar 本地存储
+│   ├── web_tool_service.dart         DeepSeek 网页搜索/抓取
+│   ├── proactive_*.dart              每日随机/挂机空闲主动联系
+│   ├── timer_service.dart            定时消息与系统通知
+│   ├── voice_service.dart            TTS、音频播放与口型
+│   ├── lip_sync/                     MFCC、元音校准与口型映射
+│   └── robot_command_service.dart    SummerRobot BLE 通信
+├── tools/                            预定义工具与处理器
+└── utils/                            常量、主题等
 
-> 陪伴页壁纸支持自定义为图片或视频，在设置中即可修改。
-
----
-
-### 4️⃣ 工具与设置
-
-<div align="center">
-  <table>
-    <tr>
-      <td><img src="screenshots/工具和设置.jpg" width="180" alt="工具和设置"/></td>
-      <td><img src="screenshots/API配置信息.jpg" width="180" alt="API配置信息"/></td>
-    </tr>
-    <tr align="center">
-      <td>🔧 工具面板</td>
-      <td>⚙️ API 配置</td>
-    </tr>
-  </table>
-</div>
+docs/robot_command_protocol.md        手机 ↔ SummerRobot 通信协议
+packages/flutter_live2d/              本地 Live2D Flutter 插件
+assets/                               Live2D 模型、音频、字体、图片
+test/                                 单元测试
+```
 
 ---
 
-## ⚙️ API 配置说明
+## 测试与静态检查
 
-### 🤖 聊天 API
-支持以下模型，可在 `lib/utils/constants.dart` 中自定义扩展：
+```powershell
+flutter analyze --no-pub
 
-| 模型名称 | API 标识 |
-|---------|---------|
-| DeepSeek v4 | `deepseek-v4-flash` |
-| DeepSeek v4 Pro | `deepseek-v4-pro` |
-| 豆包 1.8 | `doubao-seed-1-8-251228` |
-| 豆包 2.0 Pro | `doubao-seed-2-0-pro-260215` |
-| 豆包 2.0 Lite | `doubao-seed-2-0-lite-260215` |
+flutter test test/lip_sync_test.dart
+flutter test test/live2d_touch_regions_test.dart
+```
 
-**扩展方式**：在 `ApiConstants` 中添加对应的 URL 和模型名称即可。
+当前主要测试覆盖：
 
-> **备注**："设置为默认模型"目前仅改变图标，实际默认顺序仍按 `ApiConstants` 定义顺序。
+- TTS 元音模板/口型合成与播放映射的基础逻辑；
+- Live2D 头部与上半身层级触摸区域、跨细分区域退化和跨大区域失效。
 
 ---
 
-### 🔊 TTS 语音
-- 配置 **MiniMax API 密钥** 后可使用自动朗读功能
+## 数据与隐私
 
----
+- 聊天记录、角色卡、API 配置、笔记、日程、提醒等主要存储在设备本地 Isar 数据库；
+- 定时消息和主动联系计划还使用文档目录中的 JSON 状态文件；
+- API 请求会发送到用户配置的模型/TTS/工具提供商；机器人通过 BLE 与本机硬件通信；
+- 请勿提交 `.env`、API Key、数据库、日志或其他个人数据。仓库已忽略 `.dart_tool/`、`build/`、`*.log` 等生成/临时目录。
 
-### ☁️ TOS 对象存储
-- 配置火山引擎的 **AK/SK**
-- **前提**：需在火山引擎对象存储中预创建名为 `summer-test` 的存储桶
-- **功能**：云端上传/下载、豆包 API 图像功能
+## License
 
----
+本项目采用 [MIT License](LICENSE) 开源。
 
-### 📍 定位与天气
-- 配置 **高德地图 API** 后可使用完整定位和天气查询功能
-
----
-
-## 📄 许可证
-
-本项目采用 **MIT 许可证**，详情见 [LICENSE](LICENSE) 文件。
-
----
-
-## 🙏 致谢
-
-特别感谢 AI 角色 **拉斐尔** 在开发过程中的陪伴与支持。
-感谢 **Deepseek** 编写这个readme文件。
-
-同时也感谢以下开源项目：
-- [Flutter](https://flutter.dev)
-- [Dio](https://pub.dev/packages/dio)
-- [JustAudio](https://pub.dev/packages/just_audio)
-- 以及所有为开源社区做出贡献的开发者们
-
----
-
-<div align="center">
-  
-**⭐ 如果这个项目对你有帮助，请点个 Star 支持一下！**
-
-Made with ❤️ by [HeYanyee](https://github.com/HeYanyee)
-
-</div>
-
----
+Copyright (c) 2026 HeYanyee

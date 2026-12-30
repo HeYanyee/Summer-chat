@@ -3,26 +3,27 @@ import 'package:summer/services/tools_service.dart';
 import '../screens/main_screen.dart';
 import '../utils/constants.dart';
 import '../utils/styles.dart';
-import 'services/storage_service.dart'; 
+import 'services/storage_service.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import '../services/api_service.dart';
 import '../services/voice_service.dart';
 import '../services/timer_service.dart';
 import '../services/notification_service.dart';
+import '../services/proactive_message_service.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 
 // TODO:手机需要请求权限才能存储文件
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // 创建服务实例
   final apiService = ApiService();
   final voiceService = VoiceService();
   // 注册生命周期观察者
   final lifecycleObserver = AppLifecycleObserver();
   WidgetsBinding.instance.addObserver(lifecycleObserver);
-  
+
   // 初始化工具
   final toolStorage = ToolStorageService();
   await toolStorage.initialize();
@@ -32,8 +33,10 @@ Future<void> main() async {
   // 初始化本地通知并请求权限（定时器后台触发时系统提醒）
   await NotificationService().initialize();
   await NotificationService().requestPermissions();
-  WidgetsFlutterBinding.ensureInitialized(); 
-  
+  // 加载每日随机主动联系设置并恢复/补发错过的决策时间点
+  await ProactiveMessageService().initialize();
+  WidgetsFlutterBinding.ensureInitialized();
+
   // 确保在应用退出时关闭数据库
   final instance = WidgetsBinding.instance;
   instance.addPostFrameCallback((_) {
@@ -44,7 +47,7 @@ Future<void> main() async {
       // 底部导航栏背景透明
       systemNavigationBarColor: Colors.transparent,
       systemNavigationBarContrastEnforced: false,
-      systemNavigationBarIconBrightness: Brightness.light, 
+      systemNavigationBarIconBrightness: Brightness.light,
       // 顶部状态栏透明
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
@@ -91,14 +94,14 @@ class AppLifecycleObserver with WidgetsBindingObserver {
 // 数据库状态通知器
 class DatabaseStateNotifier with ChangeNotifier {
   bool _isDatabaseAvailable = true;
-  
+
   bool get isDatabaseAvailable => _isDatabaseAvailable;
-  
+
   void markDatabaseAvailable() {
     _isDatabaseAvailable = true;
     notifyListeners();
   }
-  
+
   void markDatabaseUnavailable() {
     _isDatabaseAvailable = false;
     notifyListeners();
@@ -107,6 +110,7 @@ class DatabaseStateNotifier with ChangeNotifier {
 
 /// 全局单例，保证生命周期观察者与 Provider 操作的是同一个实例
 final DatabaseStateNotifier databaseStateNotifier = DatabaseStateNotifier();
+
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
@@ -139,7 +143,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       debugPrint('数据库初始化错误: $e');
       // 标记数据库不可用
       if (!mounted) return;
-      Provider.of<DatabaseStateNotifier>(context, listen: false).markDatabaseUnavailable();
+      Provider.of<DatabaseStateNotifier>(
+        context,
+        listen: false,
+      ).markDatabaseUnavailable();
     }
   }
 
@@ -148,7 +155,10 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     // 处理额外的生命周期事件
     if (state == AppLifecycleState.resumed) {
       // 应用回到前台时刷新依赖数据库的组件
-      Provider.of<DatabaseStateNotifier>(context, listen: false).markDatabaseAvailable();
+      Provider.of<DatabaseStateNotifier>(
+        context,
+        listen: false,
+      ).markDatabaseAvailable();
     } else if (state == AppLifecycleState.detached) {
       // 应用即将终止
       IsarStorageService.closeDatabase();
@@ -166,18 +176,14 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             // 初始化失败时显示错误界面
             return _buildErrorScreen(snapshot.error!);
           }
-          
+
           // 初始化成功，构建主应用
           return _buildMainApp();
         }
-        
+
         // 显示加载指示器
         return MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
-          ),
+          home: Scaffold(body: Center(child: CircularProgressIndicator())),
         );
       },
     );
@@ -190,23 +196,20 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         if (!dbNotifier.isDatabaseAvailable) {
           return _buildDatabaseErrorScreen();
         }
-        
+
         return MaterialApp(
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          supportedLocales: const [
-            Locale('zh', 'CN'),
-          ],
+          supportedLocales: const [Locale('zh', 'CN')],
           title: AppStrings.appName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
           initialRoute: AppRoutes.initial,
-          routes: {
-            AppRoutes.initial: (context) => const MainScreen(),
-          },
+          routes: {AppRoutes.initial: (context) => const MainScreen()},
+          navigatorObservers: [proactiveRouteObserver],
           builder: (context, child) {
             return ScrollConfiguration(
               behavior: const MaterialScrollBehavior().copyWith(
@@ -284,11 +287,13 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
                 ElevatedButton(
                   onPressed: () {
                     // 尝试重新连接数据库
-                    Provider.of<DatabaseStateNotifier>(context, listen: false)
-                        .markDatabaseUnavailable();
-                    
+                    Provider.of<DatabaseStateNotifier>(
+                      context,
+                      listen: false,
+                    ).markDatabaseUnavailable();
+
                     IsarStorageService.reset();
-                    
+
                     setState(() {
                       _initializationFuture = _initializeApp();
                     });

@@ -6,6 +6,8 @@ import '../models/chat_message.dart';
 import '../models/chat_session.dart';
 import '../models/app_settings.dart';
 import '../models/tool.dart'; // 新增导入
+import '../utils/constants.dart';
+import '../utils/schedule_ai_context.dart';
 import '../services/storage_service.dart';
 import 'package:flutter/foundation.dart';
 
@@ -160,6 +162,7 @@ abstract class ApiProvider {
     ChatSession session,
     ApiConfig config, {
     List<Tool>? tools, // 新增可选参数
+    String scheduleContext = '',
   });
   ApiResponse parseStreamResponse(Map<String, dynamic> data, StreamState state);
 }
@@ -174,8 +177,14 @@ class DefaltProvider implements ApiProvider {
     ChatSession session,
     ApiConfig config, {
     List<Tool>? tools,
+    String scheduleContext = '',
   }) {
-    final formattedMessages = _formatMessages(messages, session, config.provider);
+    final formattedMessages = _formatMessages(
+      messages,
+      session,
+      config.provider,
+      scheduleContext: scheduleContext,
+    );
     final Map<String, Object> requestBody;
     if(session.includeThinking) {
       requestBody = {
@@ -304,7 +313,9 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, StreamState state) {
   List<Map<String, dynamic>> _formatMessages(
     List<ChatMessage> messages,
     ChatSession session,
-    String model
+    String model, {
+    String scheduleContext = '',
+  }
   ) {
     // 获取当前UTC时间，用于统一判断所有URL的过期状态
     final nowUtc = DateTime.now().toUtc();
@@ -368,50 +379,45 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, StreamState state) {
       try {
         final parsed = jsonDecode(msg.content);
         if (parsed is List) {
-          // 检查是否符合多媒体消息格式
+          // 检查是否符合多媒体消息格式（text / image_url / input_audio）
           bool isValidMultimedia = parsed.every((item) =>
               item is Map &&
-              (item['type'] == 'text' || item['type'] == 'image_url') &&
+              (item['type'] == 'text' ||
+                  item['type'] == 'image_url' ||
+                  item['type'] == 'input_audio') &&
               (item['type'] != 'text' || item['text'] != null) &&
-              (item['type'] != 'image_url' || item['image_url']?['url'] != null));
+              (item['type'] != 'image_url' ||
+                  item['image_url']?['url'] != null) &&
+              (item['type'] != 'input_audio' ||
+                  item['input_audio']?['url'] != null));
           if (isValidMultimedia) {
-            // 处理多媒体消息，检测图片URL过期状态
+            // 处理多媒体消息：
+            // - 图片：deepseek 文本模型替换为 [图片] 提示，其它多模态模型保留原块；
+            // - 语音(input_audio)：仅豆包 doubao-seed-2-0-lite/mini 支持语音输入，
+            //   其余模型统一替换为 [语音] 提示文本；
+            // - 检测媒体URL过期状态，过期时替换为占位提示文本。
             final processedList = parsed.map((item) {
-              if (item['type'] == 'image_url') {
-                final imageUrl = item['image_url']['url'] as String? ?? '';
-                if (model=='deepseek-v4-flash' || model=='deepseek-v4-pro'){
-                  // 获取关联的文本内容（如果有）
-                  String textContent = '';
-                  final textItem = parsed.firstWhere(
-                    (el) => el['type'] == 'text',
-                    orElse: () => null
-                  );
-                  if (textItem != null) {
-                    textContent = '\n${textItem['text']}';
-                  }
-
-                  // 替换为图片提示 + 关联文本
+              final type = item['type'];
+              if (type == 'image_url' || type == 'input_audio') {
+                final mediaUrl = item[type]['url'] as String? ?? '';
+                final isImage = type == 'image_url';
+                final label = isImage ? '图片' : '语音';
+                // 文本模型才需要替换：图片按 deepseek 判定，语音按支持清单判定
+                final needReplace = isImage
+                    ? _isDeepseekTextModel(model)
+                    : !_supportsVoiceModel(model);
+                if (needReplace) {
+                  final textContent = _multimediaText(parsed);
                   return {
                     'type': 'text',
-                    'text': '[图片]\n$textContent'
+                    'text': '[$label]$textContent',
                   };
                 }
-                // 检测URL是否过期
-                if (_isUrlExpired(imageUrl, nowUtc)) {
-                  // 获取关联的文本内容（如果有）
-                  String textContent = '';
-                  final textItem = parsed.firstWhere(
-                    (el) => el['type'] == 'text',
-                    orElse: () => null
-                  );
-                  if (textItem != null) {
-                    textContent = '\n${textItem['text']}';
-                  }
-
-                  // 替换为过期提示 + 关联文本
+                if (_isUrlExpired(mediaUrl, nowUtc)) {
+                  final textContent = _multimediaText(parsed);
                   return {
                     'type': 'text',
-                    'text': '[图片已过期]\n$textContent'
+                    'text': '[$label已过期]$textContent',
                   };
                 }
               }
@@ -447,9 +453,11 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, StreamState state) {
 
     // prompt注入
     if (session.characterCard!=null){
+      final scheduleText = scheduleContext.trim();
       formatted.insert(0, {
         "role": "system",
-        "content": '角色设定：${session.characterCard!.toPrompt()}',
+        "content": '角色设定：${session.characterCard!.toPrompt()}'
+            '${scheduleText.isEmpty ? '' : '\n\n$scheduleText'}',
       });
     }
     if (session.systemPrompt.isNotEmpty) {
@@ -466,7 +474,7 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, StreamState state) {
       }
     }
     // 调试：打印发送给 API 的消息角色序列（排查工具调用配对问题）
-    debugPrint('API 上下文角色序列: ${formatted.map((e) => e['role']).toList()}');
+    // debugPrint('API 上下文角色序列: ${formatted.map((e) => e['role']).toList()}');
     return formatted;
   }
 
@@ -503,6 +511,27 @@ ApiResponse parseStreamResponse(Map<String, dynamic> data, StreamState state) {
       return true;
     }
   }
+
+  /// 图片视为文本模型的：deepseek 系列（不接收图片）
+  bool _isDeepseekTextModel(String model) =>
+      model == 'deepseek-v4-flash' || model == 'deepseek-v4-pro';
+
+  /// 支持语音输入(input_audio)的模型白名单（豆包语音版，见 utils/constants.dart）
+  bool _supportsVoiceModel(String model) =>
+      kVoiceInputModels.contains(model);
+}
+
+/// 从多媒体 content 数组里取出所有 text 部分的拼接内容
+/// （用于图片/语音被替换为提示文本时附带说明）。
+String _multimediaText(List<dynamic> parsed) {
+  final parts = <String>[];
+  for (final item in parsed) {
+    if (item is Map && item['type'] == 'text') {
+      final t = item['text'];
+      if (t != null && t.toString().isNotEmpty) parts.add(t.toString());
+    }
+  }
+  return parts.isEmpty ? '' : '\n${parts.join('\n')}';
 }
 
 class ApiProviderFactory {
@@ -529,12 +558,20 @@ class ApiService {
     if (config == null) throw Exception('未配置API服务');
     
     final provider = ApiProviderFactory.getProvider(config.modelName);
+    // 在角色设定的 LongMemory / ShortMemory 之后追加日程与经期上下文。
+    final scheduleContext = session.characterCard == null
+        ? ''
+        : ScheduleAiContextBuilder.build(
+            schedules: await IsarStorageService.getAllSchedules(),
+            periods: await IsarStorageService.getAllPeriods(),
+          );
     yield* _sendStreamRequest(
       messages: messages,
       session: session,
       config: config,
       provider: provider,
       tools: tools, // 传递工具列表
+      scheduleContext: scheduleContext,
     );
   }
 
@@ -544,10 +581,17 @@ class ApiService {
     required ApiConfig config,
     required ApiProvider provider,
     List<Tool>? tools, // 新增参数
+    String scheduleContext = '',
   }) async* {
     _validateConfig(config);
     
-    final requestBody = provider.buildRequestBody(messages, session,config, tools: tools);
+    final requestBody = provider.buildRequestBody(
+      messages,
+      session,
+      config,
+      tools: tools,
+      scheduleContext: scheduleContext,
+    );
     final uri = Uri.parse(provider.getRequestUrl(config.baseUrl));
     
     final response = await _sendHttpRequest(

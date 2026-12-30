@@ -5,7 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_live2d/flutter_live2d.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../services/voice_service.dart';
+import '../../services/lip_sync/lip_sync_mouth_mapper.dart';
+import '../../services/lip_sync/lip_sync_types.dart';
 import '../../utils/constants.dart';
+import 'live2d_touch_regions.dart';
+
+typedef Live2DRegionGestureCallback =
+    Future<void> Function(Live2DRegion region, bool isStroke);
 
 // 完整保留模型定义结构 - 只保留Rafael
 class _ModelDef {
@@ -41,10 +47,7 @@ const List<_ModelDef> _models = [
     assetFolder: 'assets/models/Rafael/',
     modelFile: 'Rafael.model3.json',
     // 读入模型的动作列表：第一个文件作为 idle 动作（默认循环播放）
-    motions: [
-      _Motion('Idle', 0, 'Idle'),
-      _Motion('Talk', 0, 'Talk'),
-    ],
+    motions: [_Motion('Idle', 0, 'Idle'), _Motion('Talk', 0, 'Talk')],
     expressionCount: 0,
   ),
 ];
@@ -65,9 +68,13 @@ class Live2DOverlay extends StatefulWidget {
   /// （陪伴页展开对话时由 HomePage 置为 true，避免与气泡区重叠）
   final bool buttonsHidden;
 
+  /// 点击 / 同区域滑动 Live2D 人物部位时回调。
+  final Live2DRegionGestureCallback? onRegionGesture;
+
   const Live2DOverlay({
     super.key,
     this.buttonsHidden = false,
+    this.onRegionGesture,
   });
 
   @override
@@ -105,6 +112,15 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
   /// 上一次双指焦点位置（用于计算拖动位移）
   Offset? _lastFocal;
 
+  // ---- 部位点击/滑动识别 ----
+  final Live2DRegionTouchTracker _regionTouchTracker =
+      Live2DRegionTouchTracker();
+
+  /// 最近一次触发部位动作的时间，用于节流，避免连续点击刷消息。
+  DateTime? _lastRegionGestureAt;
+
+  static const Duration _regionGestureCooldown = Duration(milliseconds: 800);
+
   // ---- 对口型（Lip Sync）----
   /// 周期性检查 TTS 播放状态并切换说话/待机动作的定时器
   Timer? _lipSyncTimer;
@@ -121,15 +137,22 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
   /// 重置 8s 计时，确保说话期间嘴巴持续开合。
   static const int _talkRestartIntervalMs = 5000;
 
+  // ---- 实时元音口型 ----
+  bool _manualLipSyncActive = false;
+  LipSyncPlaybackData? _activeLipSyncData;
+  LipSyncMouthMapper? _mouthMapper;
+  final Map<String, double> _smoothedMouth = {};
+  bool _sendingMouthFrame = false;
+
   @override
   void initState() {
     super.initState();
     // 不再自动加载模型：默认隐藏，由「显示/隐藏模型」按钮在首次显示时懒加载
     // 临时诊断：监听控制器状态变化
     _controller.addListener(_onControllerChanged);
-    // 对口型：TTS 播放期间以音节脉冲驱动嘴部开合（模型可见且已加载时生效）
+    // 对口型：20ms ticker。有元音时间线时逐帧覆盖口型参数；否则回退 Talk 动作。
     _lipSyncTimer = Timer.periodic(
-      const Duration(milliseconds: 80),
+      const Duration(milliseconds: 20),
       (_) => _lipSyncTick(),
     );
   }
@@ -137,11 +160,16 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
   /// 临时诊断：打印控制器生命周期/加载状态变化
   void _onControllerChanged() {
     final s = _controller.value;
-    debugPrint('L2D: lifecycle=${s.lifecycle} isLoading=${s.isLoadingModel} '
-        'isLoaded=${s.isLoaded} err=${s.lastError?.code}');  }
+    debugPrint(
+      'L2D: lifecycle=${s.lifecycle} isLoading=${s.isLoadingModel} '
+      'isLoaded=${s.isLoaded} err=${s.lastError?.code}',
+    );
+    VoiceService().lipSyncRequested = _modelVisible && s.isLoaded;
+  }
 
   @override
   void dispose() {
+    VoiceService().lipSyncRequested = false;
     _lipSyncTimer?.cancel();
     _controller.removeListener(_onControllerChanged);
     _controller.dispose();
@@ -157,18 +185,92 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
 
   // ===================== 对口型（Lip Sync） =====================
 
-  /// 周期性回调：TTS 播放期间播放「说话」动作（Talk，循环驱动
-  /// ParamMouthOpenY 开合），停止后切回 Idle。
-  ///
-  /// 说明：插件 setParameter 是瞬时设置，会被渲染循环每帧的
-  /// LoadParameters 恢复，无法持续驱动嘴型；故改用 motion 曲线驱动。
-  /// 注意：Cubism 动作优先级规则要求新动作优先级 ≥ 当前动作，
-  /// Talk 以 force(3) 播放后，切回 Idle 也需 force(3) 才能打断。
-  void _lipSyncTick() {
-    // 模型未显示或未加载时不做切换（模型加载完成后自身处于 Idle）
-    if (!_modelVisible || !_controller.value.isLoaded) return;
+  bool get _activeRealtimeMouth => _modelVisible && _controller.value.isLoaded;
 
-    final speaking = VoiceService().isPlaying.value;
+  void _resetMouthOverrideState({required bool clearOverrides}) {
+    _manualLipSyncActive = false;
+    _activeLipSyncData = null;
+    _mouthMapper = null;
+    _smoothedMouth.clear();
+    if (clearOverrides) {
+      unawaited(_clearMouthOverrides());
+    }
+  }
+
+  Future<void> _clearMouthOverrides() async {
+    if (!_controller.value.isAttached || !_controller.value.isLoaded) return;
+    try {
+      await _controller.clearParameterOverrides();
+    } catch (e) {
+      // 页面/视图退出或尚未完成挂载时不再是错误，静默忽略即可。
+      debugPrint('L2D: 清除口型覆盖失败: $e');
+    }
+  }
+
+  Future<void> _pushMouthFrame(Map<String, double> parameters) async {
+    if (_sendingMouthFrame) return;
+    _sendingMouthFrame = true;
+    try {
+      await _controller.setParameterOverrides(parameters);
+    } catch (e) {
+      debugPrint('L2D: 实时口型参数写入失败: $e');
+    } finally {
+      _sendingMouthFrame = false;
+    }
+  }
+
+  /// 用 VoiceService 发布的逐帧元音时间线驱动口型参数。
+  void _driveRealtimeMouth(VoiceService voice, LipSyncPlaybackData data) {
+    if (!identical(_activeLipSyncData, data)) {
+      _activeLipSyncData = data;
+      _mouthMapper = LipSyncMouthMapper(data.frames);
+      _smoothedMouth
+        ..clear()
+        ..addAll(_mouthMapper!.parametersForFrame(null));
+      if (_talkMotionActive) {
+        _talkMotionActive = false;
+        _controller.startMotion(group: 'Idle', index: 0, priority: 3).ignore();
+      }
+      debugPrint('L2D: lip-sync -> realtime vowels');
+    }
+
+    _manualLipSyncActive = true;
+    final mapper = _mouthMapper!;
+    final index = mapper.frameIndexAt(voice.playbackPosition);
+    final frame = index == null ? null : data.frames[index];
+    final target = mapper.parametersForFrame(frame);
+    for (final entry in target.entries) {
+      final previous = _smoothedMouth[entry.key] ?? entry.value;
+      _smoothedMouth[entry.key] = previous + (entry.value - previous) * 0.45;
+    }
+    unawaited(_pushMouthFrame(Map<String, double>.of(_smoothedMouth)));
+  }
+
+  /// 周期性回调：
+  /// - Live2D 可见且 TTS 提供了元音时间线时：逐帧覆盖
+  ///   ParamMouthOpenY / ParamA/I/U/E/O；
+  /// - 否则回退旧方案：TTS 播放期间播放 Talk 动作并停止后切回 Idle。
+  void _lipSyncTick() {
+    final voice = VoiceService();
+    final active = _activeRealtimeMouth;
+    voice.lipSyncRequested = active;
+    if (!active) {
+      if (_manualLipSyncActive || _activeLipSyncData != null) {
+        _resetMouthOverrideState(clearOverrides: true);
+      }
+      return;
+    }
+
+    final data = voice.lipSyncPlayback.value;
+    if (voice.isPlaying.value && data != null && data.frames.isNotEmpty) {
+      _driveRealtimeMouth(voice, data);
+      return;
+    }
+    if (_manualLipSyncActive || _activeLipSyncData != null) {
+      _resetMouthOverrideState(clearOverrides: true);
+    }
+
+    final speaking = voice.isPlaying.value;
     final now = DateTime.now().millisecondsSinceEpoch;
     if (speaking) {
       if (!_talkMotionActive) {
@@ -176,25 +278,19 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
         _talkMotionActive = true;
         _talkStartedAtMs = now;
         debugPrint('L2D: lip-sync -> Talk');
-        _controller
-            .startMotion(group: 'Talk', index: 0, priority: 3)
-            .ignore();
+        _controller.startMotion(group: 'Talk', index: 0, priority: 3).ignore();
       } else if (now - _talkStartedAtMs > _talkRestartIntervalMs) {
         // 长语音：Talk 动作即将播完（原生 Loop 失效会触发自动回 Idle），
         // 周期性重新触发以保持嘴型持续开合
         _talkStartedAtMs = now;
         debugPrint('L2D: lip-sync -> Talk(restart)');
-        _controller
-            .startMotion(group: 'Talk', index: 0, priority: 3)
-            .ignore();
+        _controller.startMotion(group: 'Talk', index: 0, priority: 3).ignore();
       }
     } else if (_talkMotionActive) {
       // 停止说话：切回 Idle
       _talkMotionActive = false;
       debugPrint('L2D: lip-sync -> Idle');
-      _controller
-          .startMotion(group: 'Idle', index: 0, priority: 3)
-          .ignore();
+      _controller.startMotion(group: 'Idle', index: 0, priority: 3).ignore();
     }
   }
 
@@ -219,8 +315,10 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
 
   Future<void> _loadModel() async {
     final c = _controller;
-    debugPrint('L2D: _loadModel start, attached=${c.value.isAttached} '
-        'loaded=${c.value.isLoaded} isLoading=${c.value.isLoadingModel}');
+    debugPrint(
+      'L2D: _loadModel start, attached=${c.value.isAttached} '
+      'loaded=${c.value.isLoaded} isLoading=${c.value.isLoadingModel}',
+    );
     if (c.value.isLoadingModel) return;
     try {
       // 确保先等待GL表面就绪
@@ -255,8 +353,10 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
           modelFileName: _models.first.modelFile,
         );
       }
-      debugPrint('L2D: loadModel done, ok=$ok, isLoaded=${c.value.isLoaded} '
-          'err=${c.value.lastError?.code}');
+      debugPrint(
+        'L2D: loadModel done, ok=$ok, isLoaded=${c.value.isLoaded} '
+        'err=${c.value.lastError?.code}',
+      );
 
       if (!ok) {
         final err = c.value.lastError;
@@ -297,7 +397,13 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
     }
     if (_isLoading) return; // GL/模型加载期间禁用切换
 
+    _regionTouchTracker.cancel();
     setState(() => _modelVisible = !_modelVisible);
+    VoiceService().lipSyncRequested =
+        _modelVisible && _controller.value.isLoaded;
+    if (!_modelVisible) {
+      _resetMouthOverrideState(clearOverrides: true);
+    }
 
     // 显示时若模型尚未加载（首次显示），触发加载。
     // Live2DView 常驻挂载，attach 已完成，whenAttached 可直接通过；
@@ -307,10 +413,43 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
     }
   }
 
-  // ===================== 双指手势：缩放 + 拖动 =====================
+  // ===================== 双指手势 + 部位点击/滑动 =====================
+
+  bool get _canHandleRegionGesture =>
+      widget.onRegionGesture != null &&
+      _modelVisible &&
+      _controller.value.isLoaded;
+
+  void _dispatchRegionGesture(Live2DRegionGesture gesture) {
+    final callback = widget.onRegionGesture;
+    if (callback == null) return;
+    final now = DateTime.now();
+    final last = _lastRegionGestureAt;
+    if (last != null && now.difference(last) < _regionGestureCooldown) {
+      return;
+    }
+    _lastRegionGestureAt = now;
+    // 回调内部负责异常处理。
+    unawaited(callback(gesture.region, gesture.isStroke));
+  }
 
   void _onPointerDown(PointerDownEvent event) {
     _pointers[event.pointer] = event.localPosition;
+    if (_pointers.length == 1) {
+      if (_canHandleRegionGesture) {
+        _regionTouchTracker.begin(
+          pointerId: event.pointer,
+          localPosition: event.localPosition,
+          viewSize: _modelSize,
+        );
+      } else {
+        _regionTouchTracker.cancel();
+      }
+    } else {
+      // 出现多指（缩放/拖动）时，这次触摸序列不再视为部位点击/滑动。
+      _regionTouchTracker.invalidate();
+    }
+
     if (_pointers.length == 2) {
       // 第二指落下，开始双指手势
       final pts = _pointers.values.toList();
@@ -323,6 +462,13 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
   void _onPointerMove(PointerMoveEvent event) {
     if (!_pointers.containsKey(event.pointer)) return;
     _pointers[event.pointer] = event.localPosition;
+
+    _regionTouchTracker.move(
+      pointerId: event.pointer,
+      localPosition: event.localPosition,
+      viewSize: _modelSize,
+    );
+
     if (_pointers.length < 2) return;
 
     // 双指：计算缩放与焦点位移
@@ -347,7 +493,27 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
     });
   }
 
-  void _onPointerUpOrCancel(PointerEvent event) {
+  void _onPointerUp(PointerUpEvent event) {
+    final wasExpanded = _pointers.length > 1;
+    final gesture = _regionTouchTracker.end(
+      pointerId: event.pointer,
+      localPosition: event.localPosition,
+      viewSize: _modelSize,
+    );
+    _pointers.remove(event.pointer);
+    if (_pointers.length < 2) {
+      _pinchStartDist = null;
+      _lastFocal = null;
+    }
+    // 发生过双指触摸的序列，剩余手指抬起时也不触发部位手势。
+    if (wasExpanded || _pointers.isNotEmpty) return;
+    if (gesture != null && _canHandleRegionGesture) {
+      _dispatchRegionGesture(gesture);
+    }
+  }
+
+  void _onPointerCancel(PointerCancelEvent event) {
+    _regionTouchTracker.cancel();
     _pointers.remove(event.pointer);
     if (_pointers.length < 2) {
       _pinchStartDist = null;
@@ -392,8 +558,8 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
                       behavior: HitTestBehavior.opaque,
                       onPointerDown: _onPointerDown,
                       onPointerMove: _onPointerMove,
-                      onPointerUp: _onPointerUpOrCancel,
-                      onPointerCancel: _onPointerUpOrCancel,
+                      onPointerUp: _onPointerUp,
+                      onPointerCancel: _onPointerCancel,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -520,36 +686,41 @@ class _Live2DOverlayState extends State<Live2DOverlay> {
         if (!widget.buttonsHidden)
           Positioned(
             right: 12,
-            bottom: AppDimens.companionButtonsInset +
+            bottom:
+                AppDimens.companionButtonsInset +
                 MediaQuery.of(context).padding.bottom +
                 fabSize +
                 spacing,
             child: ValueListenableBuilder<Live2DViewState>(
-            valueListenable: _controller,
-            builder: (_, state, _) {
-              final loading = _modelVisible && !state.isLoaded;
-              return Material(
-                color: Colors.white.withValues(alpha: 0.9),
-                shape: const CircleBorder(),
-                elevation: 3,
-                child: IconButton(
-                  tooltip: loading ? '模型加载中...' : (_modelVisible ? '隐藏模型' : '显示模型'),
-                  icon: loading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(
-                          _modelVisible ? Icons.visibility : Icons.visibility_off,
-                          color: _modelVisible ? Colors.black87 : Colors.grey,
-                        ),
-                  onPressed: loading ? null : _toggleVisible,
-                ),
-              );
-            },
+              valueListenable: _controller,
+              builder: (_, state, _) {
+                final loading = _modelVisible && !state.isLoaded;
+                return Material(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  shape: const CircleBorder(),
+                  elevation: 3,
+                  child: IconButton(
+                    tooltip: loading
+                        ? '模型加载中...'
+                        : (_modelVisible ? '隐藏模型' : '显示模型'),
+                    icon: loading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(
+                            _modelVisible
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                            color: _modelVisible ? Colors.black87 : Colors.grey,
+                          ),
+                    onPressed: loading ? null : _toggleVisible,
+                  ),
+                );
+              },
+            ),
           ),
-        ),
       ],
     );
   }

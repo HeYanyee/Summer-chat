@@ -1,4 +1,10 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
-    "cmake.sourceDirectory": "D:/Summer/summer/linux"
+    "cmake.sourceDirectory": "D:/Summer/summer/linux",
+    "dart.env": {
+        "PUB_CACHE": "D:\\Summer\\pub-cache"
+    },
+    "terminal.integrated.env.windows": {
+        "PUB_CACHE": "D:\\Summer\\pub-cache"
+    }
 }

@@ -69,16 +69,22 @@ class VersionGroupManager {
   Future<List<ChatMessage>> cleanupUnusedVersions() async {
     if (messages.isEmpty) return [];
     
+    // 与 UI 的版本过滤保持一致：忽略隐藏的工具上下文消息，
+    // 并在可见、选中的助手回复中按时间戳取最新一条（而不是依赖
+    // 从 Isar 加载后的主键顺序，也不把隐藏消息的 versionGroup 当回事）。
     ChatMessage? lastAi;
-    try {
-      lastAi = messages.lastWhere(
-        (m) => m.role == 'assistant' && m.versionGroup != null
-      );
-    } catch (_) {
-      return [];
+    for (final m in messages) {
+      if (m.role != 'assistant' ||
+          m.isHidden == true ||
+          m.versionGroup == null ||
+          !m.isChosen) {
+        continue;
+      }
+      if (lastAi == null || m.timestamp.isAfter(lastAi.timestamp)) {
+        lastAi = m;
+      }
     }
-    
-    if (lastAi.versionGroup == null) return [];
+    if (lastAi == null) return [];
     
     final isar = await IsarStorageService.database;
     final groupMessages = isar.chatMessages
@@ -86,7 +92,9 @@ class VersionGroupManager {
         .findAll()
         .where((m) => m.versionGroup == lastAi!.versionGroup)
         .toList();
-    final toRemove = groupMessages.where((m) => !m.isChosen).toList();
+    final toRemove = groupMessages
+        .where((m) => m.isHidden != true && !m.isChosen)
+        .toList();
     
     if (toRemove.isNotEmpty) {
       await IsarStorageService.deleteMessagesList(toRemove);

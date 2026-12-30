@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -38,34 +40,92 @@ class CompanionChatBar extends StatefulWidget {
 
 class _CompanionChatBarState extends State<CompanionChatBar> {
   final TextEditingController _textController = TextEditingController();
+
+  /// 陪伴页气泡区的独立滚动控制器。
+  ///
+  /// 不能依赖 PrimaryScrollController：MainScreen 的 IndexedStack 中多个
+  /// Tab 的滚动视图也接入了同一个 PrimaryScrollController。展开对话时
+  /// 新增的 SingleChildScrollView 会让 Scrollbar 在 PrimaryScrollController
+  /// 上看到多个 ScrollPosition，触发
+  /// "The PrimaryScrollController is attached to more than one ScrollPosition"。
+  /// 给 Scrollbar 和 SingleChildScrollView 绑定同一个专用 controller，
+  /// 并显式关闭 primary，避免与其他页面的滚动位置互相干扰。
+  final ScrollController _bubbleScrollController = ScrollController();
   late final CompanionController _controller;
+  String? _lastExchangeSignature;
 
   @override
   void initState() {
     super.initState();
     _controller = Get.find<CompanionController>();
     _controller.addListener(_onControllerChanged);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _scrollBubbleToLatest(),
+    );
   }
 
   void _onControllerChanged() {
+    final exchange = _controller.lastExchange;
+    final signature = exchange
+        .map(
+          (message) =>
+              '${message.id}:${message.role}:'
+              '${message.timestamp.microsecondsSinceEpoch}:${message.content.hashCode}',
+        )
+        .join('|');
+    final exchangeChanged = signature != _lastExchangeSignature;
+    _lastExchangeSignature = signature;
     if (mounted) setState(() {});
+    if (exchangeChanged && widget.bubblesExpanded) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _scrollBubbleToLatest(),
+      );
+    }
+  }
+
+  /// 新消息（包括主动消息）到来后滚动到气泡区底部；否则长对话中新增的
+  /// assistant 气泡可能位于当前视口之外，看起来像「陪伴页没有显示消息」。
+  void _scrollBubbleToLatest() {
+    if (!mounted || !_bubbleScrollController.hasClients) return;
+    final position = _bubbleScrollController.position;
+    final target = position.maxScrollExtent;
+    if (position.pixels >= target - 1) return;
+    unawaited(
+      _bubbleScrollController
+          .animateTo(
+            target,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+          )
+          .catchError((_) {}),
+    );
   }
 
   @override
   void dispose() {
     _controller.removeListener(_onControllerChanged);
     _textController.dispose();
+    _bubbleScrollController.dispose();
     super.dispose();
   }
 
   void _toggleBubbles() {
-    widget.onBubblesExpandedChanged?.call(!widget.bubblesExpanded);
+    final willExpand = !widget.bubblesExpanded;
+    if (willExpand) {
+      // 每次展开气泡都重新从存储读取绑定角色卡、共享会话和消息，避免
+      // 陪伴页长时间保留旧角色卡/旧会话导致对话不刷新。
+      unawaited(_controller.reloadBoundCharacterOnExpand());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _scrollBubbleToLatest(),
+      );
+    }
+    widget.onBubblesExpandedChanged?.call(willExpand);
   }
 
   void _openSettings() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const CompanionSettingsPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const CompanionSettingsPage()));
   }
 
   Future<void> _send() async {
@@ -76,9 +136,9 @@ class _CompanionChatBarState extends State<CompanionChatBar> {
       await _controller.sendMessage(text);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('回复失败: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('回复失败: $e')));
     }
   }
 
@@ -155,10 +215,7 @@ class _CompanionChatBarState extends State<CompanionChatBar> {
               style: TextStyle(fontSize: 13, color: Colors.black54),
             ),
           ),
-          TextButton(
-            onPressed: _openSettings,
-            child: const Text('去设置'),
-          ),
+          TextButton(onPressed: _openSettings, child: const Text('去设置')),
         ],
       ),
     );
@@ -240,8 +297,11 @@ class _CompanionChatBarState extends State<CompanionChatBar> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Scrollbar(
+                  controller: _bubbleScrollController,
                   thumbVisibility: true,
                   child: SingleChildScrollView(
+                    controller: _bubbleScrollController,
+                    primary: false,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       // 关键：子项拉伸到背景全宽，气泡内部再按 end/start 左右对齐，
@@ -282,8 +342,9 @@ class _CompanionChatBarState extends State<CompanionChatBar> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Column(
-        crossAxisAlignment:
-            isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: isUser
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
         children: [
           // 消息内容气泡（样式对齐 ChatBubble）
           Stack(
@@ -307,8 +368,10 @@ class _CompanionChatBarState extends State<CompanionChatBar> {
                   ),
                 ),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   child: Text(
                     clean.isEmpty ? '(无内容)' : clean,
                     // 用户与助手气泡均完整显示，不截断
@@ -347,24 +410,20 @@ class _CompanionChatBarState extends State<CompanionChatBar> {
         onTap: () async {
           if (clean.isNotEmpty) {
             try {
-              await VoiceService().textToSpeech(clean, messageId);
+              await VoiceService().textToSpeechWithLipSync(clean, messageId);
             } catch (e) {
               debugPrint('陪伴朗读失败: $e');
               if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('朗读失败: $e')),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text('朗读失败: $e')));
             }
           }
         },
         borderRadius: BorderRadius.circular(20),
         child: Container(
           padding: const EdgeInsets.all(4),
-          child: Icon(
-            Icons.volume_up,
-            size: 16,
-            color: Colors.grey.shade400,
-          ),
+          child: Icon(Icons.volume_up, size: 16, color: Colors.grey.shade400),
         ),
       ),
     );

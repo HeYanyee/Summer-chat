@@ -7,6 +7,8 @@
 // - 音色下拉选择（音色列表见 utils/tts_voices.dart）
 import 'package:flutter/material.dart';
 import '../../models/app_settings.dart';
+import '../../services/lip_sync/lip_sync_calibrator.dart';
+import '../../services/lip_sync/vowel_profile.dart';
 import '../../services/storage_service.dart';
 import '../../utils/tts_voices.dart';
 
@@ -51,8 +53,15 @@ class TtsConfigPage extends StatefulWidget {
 }
 
 class _TtsConfigPageState extends State<TtsConfigPage> {
+  final LipSyncCalibrationService _calibration = LipSyncCalibrationService();
   List<ApiConfig> _ttsConfigs = [];
   bool _isLoading = true;
+  ApiConfig? _activeTtsConfig;
+  VowelProfile? _calibrationProfile;
+  bool _calibrationLoading = true;
+  bool _calibrationBusy = false;
+  String _calibrationProgress = '';
+  String? _calibrationError;
 
   @override
   void initState() {
@@ -68,6 +77,58 @@ class _TtsConfigPageState extends State<TtsConfigPage> {
       _ttsConfigs = configs.where((c) => c.type == 'tts').toList();
       _isLoading = false;
     });
+    await _loadCalibrationState();
+  }
+
+  Future<void> _loadCalibrationState() async {
+    try {
+      final config = await _calibration.voiceService.refreshTtsConfig();
+      final profile = config == null
+          ? null
+          : await _calibration.loadSavedProfile();
+      if (!mounted) return;
+      setState(() {
+        _activeTtsConfig = config;
+        _calibrationProfile = profile;
+        _calibrationLoading = false;
+        if (!_calibrationBusy) {
+          _calibrationProgress = '';
+          _calibrationError = null;
+        }
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _calibrationLoading = false;
+        _calibrationError = '读取 TTS 配置失败：$e';
+      });
+    }
+  }
+
+  Future<void> _calibrateCurrentVoice() async {
+    if (_calibrationBusy) return;
+    setState(() {
+      _calibrationBusy = true;
+      _calibrationError = null;
+      _calibrationProgress = '准备校准当前 TTS 音色...';
+    });
+    try {
+      final profile = await _calibration.calibrateCurrentVoice(
+        onProgress: (progress) {
+          if (mounted) setState(() => _calibrationProgress = progress);
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _calibrationProfile = profile;
+        _calibrationProgress = '校准完成，已缓存当前 TTS 音色的 A/I/U/E/O 模板';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _calibrationError = '校准失败：$e');
+    } finally {
+      if (mounted) setState(() => _calibrationBusy = false);
+    }
   }
 
   /// 查找指定 provider 的配置（modelName 属于该 provider 的模型列表）
@@ -82,9 +143,7 @@ class _TtsConfigPageState extends State<TtsConfigPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: const Text('TTS 配置'),
-      ),
+      appBar: AppBar(title: const Text('TTS 配置')),
       // SafeArea：避免底部内容与系统导航栏/手势条重叠
       body: SafeArea(
         child: _isLoading
@@ -99,8 +158,98 @@ class _TtsConfigPageState extends State<TtsConfigPage> {
                       config: _configFor(p),
                       onChanged: _loadConfigs,
                     ),
+                  const SizedBox(height: 4),
+                  _buildCalibrationCard(),
                 ],
               ),
+      ),
+    );
+  }
+
+  Widget _buildCalibrationCard() {
+    final config = _activeTtsConfig;
+    final profile = _calibrationProfile;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.record_voice_over,
+                  color: Theme.of(context).primaryColor,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  '元音口型校准',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).primaryColor,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (_calibrationLoading)
+              const Text('正在读取当前 TTS 配置...')
+            else if (config == null)
+              const Text(
+                '还没有已启用的 TTS 服务，请先填写 API Key 并打开对应服务的启用开关。',
+                style: TextStyle(color: Colors.red, fontSize: 13),
+              )
+            else ...[
+              Text('当前音色：${config.provider} / ${config.modelName}'),
+              const SizedBox(height: 2),
+              Text(
+                '音色：${_calibration.voiceService.effectiveVoiceIdFor(config)}',
+              ),
+              const SizedBox(height: 4),
+              Text(
+                profile == null
+                    ? '当前音色尚未校准'
+                    : '已缓存模板：${profile.createdAt.toLocal()}（5 个元音）',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: profile == null ? Colors.orange : Colors.green[700],
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            const Text(
+              '会调用 5 次 TTS 合成短句，为当前音色生成并缓存 A/I/U/E/O 口型模板；'
+              '模板按「提供商 + 模型 + 音色」分别保存，切换音色后自动失效。',
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed:
+                    _calibrationBusy || _calibrationLoading || config == null
+                    ? null
+                    : _calibrateCurrentVoice,
+                icon: const Icon(Icons.record_voice_over),
+                label: Text(_calibrationBusy ? '校准中...' : '校准当前音色'),
+              ),
+            ),
+            if (_calibrationBusy || _calibrationProgress.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              LinearProgressIndicator(value: _calibrationBusy ? null : 1),
+              const SizedBox(height: 6),
+              Text(_calibrationProgress, style: const TextStyle(fontSize: 12)),
+            ],
+            if (_calibrationError != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _calibrationError!,
+                style: const TextStyle(color: Colors.red, fontSize: 12),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -171,7 +320,9 @@ class _TtsProviderCardState extends State<_TtsProviderCard> {
       await IsarStorageService.updateApiConfig(cfg);
     }
     widget.onChanged();
-    _showMessage(enabled ? '已启用 ${widget.def.title}' : '已弃用 ${widget.def.title}');
+    _showMessage(
+      enabled ? '已启用 ${widget.def.title}' : '已弃用 ${widget.def.title}',
+    );
   }
 
   /// 保存 API Key
@@ -242,7 +393,8 @@ class _TtsProviderCardState extends State<_TtsProviderCard> {
             const SizedBox(height: 16),
             // 模型选择
             DropdownButtonFormField<String>(
-              initialValue: (cfg != null && widget.def.models.contains(cfg.modelName))
+              initialValue:
+                  (cfg != null && widget.def.models.contains(cfg.modelName))
                   ? cfg.modelName
                   : null,
               decoration: const InputDecoration(

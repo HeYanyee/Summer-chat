@@ -83,7 +83,7 @@ class CharacterChatController extends ChangeNotifier {
   /// 获取特定版本组的所有消息（包括未选中的），用于版本导航
   List<ChatMessage> getVersionsForGroup(String groupId) {
     return _messages
-        .where((m) => m.versionGroup == groupId)
+        .where((m) => m.versionGroup == groupId && m.isHidden != true)
         .toList()
       ..sort((a, b) => a.versionOrder.compareTo(b.versionOrder));
   }
@@ -106,7 +106,8 @@ class CharacterChatController extends ChangeNotifier {
       _characterCard = await IsarStorageService.getCharacterCardById(characterCardId);
       _chatSession = await IsarStorageService.getSession(_characterCard!.session);
       _messages = await IsarStorageService.getMessages(_chatSession!.id);
-      
+      await _normalizeHiddenMessageVersionData();
+
       _initManagers();
     } finally {
       _isLoading = false;
@@ -151,6 +152,7 @@ class CharacterChatController extends ChangeNotifier {
     if (_isLoading) return;
     await _performWithLoadingState(() async {
       _messages = await IsarStorageService.getMessages(_chatSession!.id);
+      await _normalizeHiddenMessageVersionData();
       _initManagers(); // 重建 managers，使其持有最新的 _messages 引用
     });
   }
@@ -199,16 +201,40 @@ class CharacterChatController extends ChangeNotifier {
       return;
     }
 
-    // 确定版本组ID和新的版本序号
-    var groupId = lastAssistant.versionGroup;
-    if (groupId == null) {
-      // 第一次重新生成时，为旧消息创建版本组
-      groupId = _versionGroupManager.createGroupId();
-      lastAssistant.versionGroup = groupId;
-      lastAssistant.versionOrder = 0;
-      await IsarStorageService.updateMessage(lastAssistant);
+    // 确定版本组ID。没有版本组的旧消息在第一次重新生成时创建组。
+    final groupId =
+        lastAssistant.versionGroup ?? _versionGroupManager.createGroupId();
+
+    // 同一轮用户消息之后的所有可见助手回复都应属于同一版本组。
+    // 正常重新生成时它们本来就在同一组；但此前“保存角色设置后重新生成”
+    // 会把新回复生成到另一个组（详情见 _getLastAssistantMessage 的注释），
+    // 导致同一轮出现多条 isChosen=true 的回复。这里把当前轮的可见回复
+    // 合并回同一组，让旧版本在生成新版本后能被正确隐藏，并顺带修复
+    // 已有的异常分组。只处理最后一条用户消息之后的消息，不触碰历史轮次。
+    final turnAssistantVersions = _messages
+        .where((m) =>
+            m.role == 'assistant' &&
+            m.isHidden != true &&
+            m.toolCallId == null &&
+            (lastUser == null ||
+                !m.timestamp.isBefore(lastUser.timestamp)))
+        .toList()
+      ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    if (!turnAssistantVersions.any((m) => m.id == lastAssistant.id)) {
+      turnAssistantVersions.add(lastAssistant);
+      turnAssistantVersions
+          .sort((a, b) => a.timestamp.compareTo(b.timestamp));
     }
-    final nextVersionOrder = lastAssistant.versionOrder + 1;
+    for (var i = 0; i < turnAssistantVersions.length; i++) {
+      final version = turnAssistantVersions[i];
+      if (version.versionGroup == groupId && version.versionOrder == i) {
+        continue;
+      }
+      version.versionGroup = groupId;
+      version.versionOrder = i;
+      await IsarStorageService.updateMessage(version);
+    }
+    final nextVersionOrder = turnAssistantVersions.length;
     
     // ===== 临时调试日志 =====
     debugPrint('DBG [REGEN] lastAssistant: id=${lastAssistant.id} vg=$groupId vOrder=${lastAssistant.versionOrder} '
@@ -550,17 +576,37 @@ class CharacterChatController extends ChangeNotifier {
 
   // ============= 辅助方法 =============
   ChatMessage? _getLastAssistantMessage() {
-    for (int i = _messages.length - 1; i >= 0; i--) {
-      if (_messages[i].role == 'assistant') return _messages[i];
+    // 不能依赖 _messages 的顺序：从 Isar 重新加载后，列表按主键 id 排序。
+    // 旧版本生成的隐藏工具调用消息使用微秒时间戳作 id（约 1.8e15），
+    // 比可见消息的毫秒时间戳 id（约 1.8e12）大得多，会全部排在列表末尾。
+    // 之前直接倒序取第一条 role==assistant，保存设置触发 reload 后会选中
+    // 一条隐藏的工具调用消息，并把它当作“上一条回复”新建版本组；真正的
+    // 上一条可见回复留在旧组里仍是 isChosen=true，于是新旧两条同时显示。
+    // 这里只考虑用户可见且当前选中的助手回复，并按时间戳取最新一条。
+    ChatMessage? latest;
+    for (final message in _messages) {
+      if (message.role != 'assistant' ||
+          message.isHidden == true ||
+          message.toolCallId != null) {
+        continue;
+      }
+      if (message.versionGroup != null && !message.isChosen) continue;
+      if (latest == null || message.timestamp.isAfter(latest.timestamp)) {
+        latest = message;
+      }
     }
-    return null;
+    return latest;
   }
   
   ChatMessage? _getLastUserMessage() {
-    for (int i = _messages.length - 1; i >= 0; i--) {
-      if (_messages[i].role == 'user') return _messages[i];
+    ChatMessage? latest;
+    for (final message in _messages) {
+      if (message.role != 'user' || message.isHidden == true) continue;
+      if (latest == null || message.timestamp.isAfter(latest.timestamp)) {
+        latest = message;
+      }
     }
-    return null;
+    return latest;
   }
 
   Future<void> updateCharacterCard(CharacterCard card) async {
@@ -589,10 +635,27 @@ class CharacterChatController extends ChangeNotifier {
       _chatSession = await IsarStorageService.getSession(_characterCard!.session);
       if (_chatSession == null) return;
       _messages = await IsarStorageService.getMessages(_chatSession!.id);
+      await _normalizeHiddenMessageVersionData();
       _initManagers();
       notifyListeners();
     } catch (e) {
       debugPrint('重新加载角色会话失败: $e');
+    }
+  }
+
+  /// 隐藏消息是工具调用的内部上下文，不应属于任何版本组。
+  /// 此前的重新生成 bug 会把隐藏的 assistant(tool_calls) 消息写进新版本组；
+  /// 若不还原，它会被版本过滤条件排除，而对应的 tool 结果仍留在上下文里，
+  /// 造成 tool_call_id 孤立的 API 请求。加载时将其还原为无版本字段。
+  Future<void> _normalizeHiddenMessageVersionData() async {
+    final stray = _messages
+        .where((m) => m.isHidden == true && m.versionGroup != null)
+        .toList();
+    for (final message in stray) {
+      message.versionGroup = null;
+      message.versionOrder = 0;
+      message.isChosen = true;
+      await IsarStorageService.updateMessage(message);
     }
   }
 

@@ -12,6 +12,7 @@ import 'package:get/get.dart';
 import 'sound_controller.dart';
 import '../../widgets/sound_widgets.dart';
 import 'live2d_page.dart';
+import 'live2d_touch_regions.dart';
 import 'companion_controller.dart';
 import 'companion_chat_bar.dart';
 
@@ -275,6 +276,27 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     });
   }
 
+  /// Live2D 部位手势 → 以 system 消息插入角色会话并请求 AI 回复。
+  Future<void> _handleLive2DRegionGesture(
+    Live2DRegion region,
+    bool isStroke,
+  ) async {
+    final controller = Get.find<CompanionController>();
+    if (!controller.isBound || controller.isGenerating) return;
+
+    final content = isStroke ? region.strokeMessage : region.tapMessage;
+    try {
+      await controller.sendSystemAction(content);
+    } catch (e) {
+      debugPrint('Live2D 触摸消息处理失败: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('回复失败: $e')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // 外层 MainScreen 已禁用 resizeToAvoidBottomInset，这里同样禁用，
@@ -337,6 +359,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
           // 展开对话时隐藏右下角按钮，避免与气泡区重叠）
           Live2DOverlay(
             buttonsHidden: _bubblesExpanded,
+            onRegionGesture: _handleLive2DRegionGesture,
           ),
 
           // 底部陪伴聊天栏（位于 Live2D 之上、音乐面板之下；
@@ -397,7 +420,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                     shape: const CircleBorder(),
                     elevation: 3,
                     child: IconButton(
-                      tooltip: controller.isAnySoundPlaying ? '停止白噪音' : '白噪音',
+                      tooltip: '打开/关闭白噪音界面',
                       icon: Icon(
                         controller.isAnySoundPlaying
                             ? Icons.music_note
